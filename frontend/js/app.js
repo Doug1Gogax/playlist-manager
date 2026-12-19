@@ -1,79 +1,84 @@
+
 import {
     listarPlaylists,
     buscarPlaylist,
     criarPlaylist,
     atualizarPlaylist,
-    excluirPlaylist
+    excluirPlaylist,
+    consultarUsuario,
+    encerrarSessao
 } from "./api.js";
 
+
 let playlists = [];
+let usuarioLogado = null;
+let paginaAtual = "inicio";
 let salvando = false;
+let encerrandoSessao = false;
 let temporizadorMensagem;
+
+
 
 const elementos = {
 
-    listaPlaylists:
-        document.getElementById("listaPlaylists"),
+    listaPlaylists: document.getElementById("listaPlaylists"),
+    totalPlaylists: document.getElementById("totalPlaylists"),
+    totalMusicas: document.getElementById("totalMusicas"),
+    campoPesquisa: document.getElementById("campoPesquisa"),
+    mensagem: document.getElementById("mensagem"),
 
-    totalPlaylists:
-        document.getElementById("totalPlaylists"),
+    modalPlaylist: document.getElementById("modalPlaylist"),
+    modalDetalhes: document.getElementById("modalDetalhes"),
+    formPlaylist: document.getElementById("formPlaylist"),
+    tituloModal: document.getElementById("tituloModal"),
+    playlistId: document.getElementById("playlistId"),
+    nomePlaylist: document.getElementById("nomePlaylist"),
+    descricaoPlaylist: document.getElementById("descricaoPlaylist"),
+    listaMusicas: document.getElementById("listaMusicas"),
+    templateMusica: document.getElementById("templateMusica"),
 
-    totalMusicas:
-        document.getElementById("totalMusicas"),
+    nomeDetalhes: document.getElementById("nomeDetalhes"),
+    descricaoDetalhes: document.getElementById("descricaoDetalhes"),
+    tabelaMusicas: document.getElementById("tabelaMusicas"),
 
-    campoPesquisa:
-        document.getElementById("campoPesquisa"),
+    avatarUsuario: document.getElementById("avatarUsuario"),
+    nomeUsuario: document.getElementById("nomeUsuario"),
+    statusUsuario: document.getElementById("statusUsuario"),
+    saudacaoUsuario: document.getElementById("saudacaoUsuario"),
 
-    mensagem:
-        document.getElementById("mensagem"),
+    tituloPagina: document.getElementById("tituloPagina"),
+    subtituloPagina: document.getElementById("subtituloPagina"),
 
-    modalPlaylist:
-        document.getElementById("modalPlaylist"),
+    paginaInicio: document.getElementById("paginaInicio"),
+    paginaPlaylists: document.getElementById("paginaPlaylists"),
+    paginaConta: document.getElementById("paginaConta"),
+    indicadoresDashboard: document.getElementById("indicadoresDashboard"),
 
-    modalDetalhes:
-        document.getElementById("modalDetalhes"),
+    avatarConta: document.getElementById("avatarConta"),
+    nomePerfilConta: document.getElementById("nomePerfilConta"),
+    contaNome: document.getElementById("contaNome"),
+    contaEmail: document.getElementById("contaEmail"),
+    contaId: document.getElementById("contaId"),
+    contaStatus: document.getElementById("contaStatus"),
 
-    formPlaylist:
-        document.getElementById("formPlaylist"),
+    btnSair: document.getElementById("btnSair"),
+    btnSairConta: document.getElementById("btnSairConta"),
+    btnNovaPlaylist: document.getElementById("btnNovaPlaylist"),
 
-    tituloModal:
-        document.getElementById("tituloModal"),
-
-    playlistId:
-        document.getElementById("playlistId"),
-
-    nomePlaylist:
-        document.getElementById("nomePlaylist"),
-
-    descricaoPlaylist:
-        document.getElementById("descricaoPlaylist"),
-
-    listaMusicas:
-        document.getElementById("listaMusicas"),
-
-    templateMusica:
-        document.getElementById("templateMusica"),
-
-    nomeDetalhes:
-        document.getElementById("nomeDetalhes"),
-
-    descricaoDetalhes:
-        document.getElementById("descricaoDetalhes"),
-
-    tabelaMusicas:
-        document.getElementById("tabelaMusicas")
+    btnVerPlaylists: document.getElementById("btnVerPlaylists"),
+    btnCriarPlaylistInicio: document.getElementById("btnCriarPlaylistInicio"),
+    btnMinhaContaInicio: document.getElementById("btnMinhaContaInicio")
 
 };
+
+
 
 function exibirMensagem(texto, tipo = "sucesso") {
 
     clearTimeout(temporizadorMensagem);
 
     elementos.mensagem.textContent = texto;
-
-    elementos.mensagem.className =
-        `mensagem ${tipo}`;
-
+    elementos.mensagem.className = `mensagem ${tipo}`;
     elementos.mensagem.hidden = false;
 
     temporizadorMensagem = setTimeout(() => {
@@ -83,6 +88,355 @@ function exibirMensagem(texto, tipo = "sucesso") {
     }, 5000);
 
 }
+
+
+function obterIniciais(nome) {
+
+    const partes = String(nome || "")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+    if (partes.length === 0) {
+
+        return "?";
+
+    }
+
+    if (partes.length === 1) {
+
+        return Array.from(partes[0])[0].toUpperCase();
+
+    }
+
+    return (
+        Array.from(partes[0])[0] +
+        Array.from(partes[partes.length - 1])[0]
+    ).toUpperCase();
+
+}
+
+async function carregarUsuario() {
+
+    try {
+
+        usuarioLogado = await consultarUsuario();
+
+        if (!usuarioLogado || !usuarioLogado.id) {
+
+            throw new Error(
+                "Não foi possível identificar o usuário."
+            );
+
+        }
+
+        atualizarPerfilUsuario();
+
+        return true;
+
+    } catch (erro) {
+
+        usuarioLogado = null;
+
+        elementos.nomeUsuario.textContent =
+            "Usuário não identificado";
+
+        elementos.statusUsuario.textContent =
+            "Sessão indisponível";
+
+        elementos.statusUsuario.className =
+            "usuario-status desconectado";
+
+        elementos.btnSair.disabled = true;
+        elementos.btnSairConta.disabled = true;
+
+        if (erro.status === 401) {
+
+            window.location.replace("/login.html");
+
+        } else {
+
+            exibirMensagem(erro.message, "erro");
+
+        }
+
+        return false;
+
+    }
+
+}
+
+function atualizarPerfilUsuario() {
+
+    if (!usuarioLogado) {
+
+        return;
+
+    }
+
+    const nome = usuarioLogado.nome || "Usuário";
+    const email = usuarioLogado.email || "Não informado";
+    const iniciais = obterIniciais(nome);
+    const ativo = usuarioLogado.ativo === true;
+
+    /* Perfil da barra lateral */
+
+    elementos.avatarUsuario.textContent = iniciais;
+
+    elementos.nomeUsuario.textContent = nome;
+
+    elementos.nomeUsuario.title = nome;
+
+    elementos.statusUsuario.textContent = "Conectado";
+
+    elementos.statusUsuario.className =
+        "usuario-status conectado";
+
+    /* Saudação */
+
+    elementos.saudacaoUsuario.textContent =
+        `Olá, ${nome}!`;
+
+    /* Página Minha conta */
+
+    elementos.avatarConta.textContent = iniciais;
+
+    elementos.nomePerfilConta.textContent = nome;
+
+    elementos.contaNome.textContent = nome;
+
+    elementos.contaEmail.textContent = email;
+
+    elementos.contaId.textContent =
+        usuarioLogado.id;
+
+    elementos.contaStatus.textContent =
+        ativo ? "Ativo" : "Inativo";
+
+    elementos.contaStatus.className =
+        ativo ? "ativo" : "inativo";
+
+    /* Habilitar logout */
+
+    elementos.btnSair.disabled = false;
+
+    elementos.btnSairConta.disabled = false;
+
+}
+
+
+function navegarPara(pagina) {
+
+    const paginasValidas = [
+        "inicio",
+        "playlists",
+        "conta"
+    ];
+
+    if (!paginasValidas.includes(pagina)) {
+
+        pagina = "inicio";
+
+    }
+
+    if (window.location.hash !== `#${pagina}`) {
+
+        window.location.hash = pagina;
+
+    }
+
+    exibirPagina(pagina);
+
+}
+
+function exibirPagina(pagina) {
+
+    const paginasValidas = [
+        "inicio",
+        "playlists",
+        "conta"
+    ];
+
+    if (!paginasValidas.includes(pagina)) {
+
+        pagina = "inicio";
+
+    }
+
+    paginaAtual = pagina;
+
+    elementos.paginaInicio.hidden =
+        pagina !== "inicio";
+
+    elementos.paginaPlaylists.hidden =
+        pagina !== "playlists";
+
+    elementos.paginaConta.hidden =
+        pagina !== "conta";
+
+    elementos.indicadoresDashboard.hidden =
+        pagina === "conta";
+
+    elementos.btnNovaPlaylist.hidden =
+        pagina === "conta";
+
+    /* Atualizar cabeçalho */
+
+    switch (pagina) {
+
+        case "inicio":
+
+            elementos.tituloPagina.textContent =
+                "Início";
+
+            elementos.subtituloPagina.textContent =
+                "Bem-vindo ao seu espaço musical.";
+
+            break;
+
+        case "playlists":
+
+            elementos.tituloPagina.textContent =
+                "Minhas playlists";
+
+            elementos.subtituloPagina.textContent =
+                "Organize suas músicas em um só lugar.";
+
+            break;
+
+        case "conta":
+
+            elementos.tituloPagina.textContent =
+                "Minha conta";
+
+            elementos.subtituloPagina.textContent =
+                "Consulte suas informações pessoais.";
+
+            break;
+
+    }
+
+    /* Atualizar menu selecionado */
+
+    document
+        .querySelectorAll(".menu-item[data-pagina]")
+        .forEach(item => {
+
+            const selecionado =
+                item.dataset.pagina === pagina;
+
+            item.classList.toggle(
+                "active",
+                selecionado
+            );
+
+            if (selecionado) {
+
+                item.setAttribute(
+                    "aria-current",
+                    "page"
+                );
+
+            } else {
+
+                item.removeAttribute("aria-current");
+
+            }
+
+        });
+
+    window.scrollTo({
+        top: 0,
+        behavior: "instant"
+    });
+
+}
+
+function obterPaginaAtual() {
+
+    const pagina = window.location.hash
+        .replace(/^#/, "");
+
+    return ["inicio", "playlists", "conta"]
+        .includes(pagina)
+        ? pagina
+        : "inicio";
+
+}
+
+
+async function realizarLogout() {
+
+    if (encerrandoSessao) {
+
+        return;
+
+    }
+
+    const confirmado = confirm(
+        "Deseja realmente sair da sua conta?"
+    );
+
+    if (!confirmado) {
+
+        return;
+
+    }
+
+    encerrandoSessao = true;
+
+    elementos.btnSair.disabled = true;
+
+    elementos.btnSairConta.disabled = true;
+
+    elementos.btnSair.textContent = "Saindo...";
+
+    elementos.btnSairConta.textContent =
+        "Encerrando sessão...";
+
+    try {
+
+        await encerrarSessao();
+
+        usuarioLogado = null;
+        playlists = [];
+
+        elementos.listaPlaylists.replaceChildren();
+
+        elementos.nomeUsuario.textContent = "";
+        elementos.contaNome.textContent = "";
+        elementos.contaEmail.textContent = "";
+        elementos.nomePerfilConta.textContent = "";
+        elementos.contaId.textContent = "";
+        elementos.contaStatus.textContent = "";
+        elementos.saudacaoUsuario.textContent = "";
+        elementos.avatarUsuario.textContent = "?";
+        elementos.avatarConta.textContent = "?";
+
+        atualizarDashboard();
+
+        window.location.replace("/login.html");
+
+    } catch (erro) {
+
+        encerrandoSessao = false;
+
+        elementos.btnSair.disabled = false;
+
+        elementos.btnSairConta.disabled = false;
+
+        elementos.btnSair.textContent = "↪ Sair";
+
+        elementos.btnSairConta.textContent =
+            "Encerrar sessão";
+
+        exibirMensagem(erro.message, "erro");
+
+    }
+
+}
+
+
 
 async function carregarPlaylists() {
 
@@ -106,6 +460,8 @@ async function carregarPlaylists() {
 
 }
 
+
+
 function atualizarDashboard() {
 
     elementos.totalPlaylists.textContent =
@@ -125,6 +481,8 @@ function atualizarDashboard() {
 
 }
 
+
+
 function exibirEstadoVazio(mensagem) {
 
     elementos.listaPlaylists.replaceChildren();
@@ -138,6 +496,8 @@ function exibirEstadoVazio(mensagem) {
     elementos.listaPlaylists.appendChild(paragrafo);
 
 }
+
+
 
 function criarBotao(texto, classe, acao) {
 
@@ -156,13 +516,12 @@ function criarBotao(texto, classe, acao) {
 }
 
 
+
 function criarCardPlaylist(playlist) {
 
     const card = document.createElement("article");
 
     card.className = "playlist-card";
-
-    /* Capa da playlist */
 
     const capa = document.createElement("div");
 
@@ -172,13 +531,9 @@ function criarCardPlaylist(playlist) {
 
     capa.setAttribute("aria-hidden", "true");
 
-    /* Nome */
-
     const titulo = document.createElement("h3");
 
     titulo.textContent = playlist.nome;
-
-    /* Descrição */
 
     const descricao = document.createElement("p");
 
@@ -186,8 +541,6 @@ function criarCardPlaylist(playlist) {
 
     descricao.textContent =
         playlist.descricao || "Sem descrição";
-
-    /* Quantidade de músicas */
 
     const quantidade = document.createElement("p");
 
@@ -197,8 +550,6 @@ function criarCardPlaylist(playlist) {
 
     quantidade.textContent =
         `${total} ${total === 1 ? "música" : "músicas"}`;
-
-    /* Área de ações */
 
     const acoes = document.createElement("div");
 
@@ -266,13 +617,15 @@ function renderizarPlaylists(lista) {
 
 }
 
+
 function normalizarTexto(texto) {
 
     return String(texto || "")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
-        .trim();
+        .trim()
+        .replace(/\s+/g, " ");
 
 }
 
@@ -293,7 +646,15 @@ function filtrarPlaylists() {
 
 }
 
+
+
 function abrirNovaPlaylist() {
+
+    if (paginaAtual !== "playlists") {
+
+        navegarPara("playlists");
+
+    }
 
     elementos.formPlaylist.reset();
 
@@ -319,6 +680,8 @@ function fecharModal() {
     }
 
 }
+
+
 
 function adicionarMusica(musica = {}) {
 
@@ -387,12 +750,15 @@ function coletarMusicas() {
 
 }
 
+
 async function salvarPlaylist(evento) {
 
     evento.preventDefault();
 
     if (salvando) {
+
         return;
+
     }
 
     const id = elementos.playlistId.value;
@@ -477,6 +843,8 @@ async function salvarPlaylist(evento) {
 
 }
 
+
+
 async function editarPlaylist(id) {
 
     try {
@@ -514,6 +882,8 @@ async function editarPlaylist(id) {
     }
 
 }
+
+
 
 async function visualizarPlaylist(id) {
 
@@ -590,6 +960,8 @@ async function visualizarPlaylist(id) {
 
 }
 
+
+
 async function removerPlaylist(id) {
 
     const playlist = playlists.find(
@@ -603,7 +975,9 @@ async function removerPlaylist(id) {
     );
 
     if (!confirmado) {
+
         return;
+
     }
 
     try {
@@ -624,11 +998,16 @@ async function removerPlaylist(id) {
 
 }
 
+
+
 function configurarEventos() {
 
-    document
-        .getElementById("btnNovaPlaylist")
-        .addEventListener("click", abrirNovaPlaylist);
+    /* CRUD */
+
+    elementos.btnNovaPlaylist.addEventListener(
+        "click",
+        abrirNovaPlaylist
+    );
 
     document
         .getElementById("btnFecharModal")
@@ -669,38 +1048,104 @@ function configurarEventos() {
         evento => {
 
             if (salvando) {
+
                 evento.preventDefault();
+
             }
 
         }
     );
 
-    /* Navegação do menu lateral */
+    /* Navegação */
 
-    const itensMenu =
-        document.querySelectorAll(".menu-item");
+    document
+        .querySelectorAll(".menu-item[data-pagina]")
+        .forEach(item => {
 
-    itensMenu.forEach(item => {
+            item.addEventListener("click", evento => {
 
-        item.addEventListener("click", () => {
+                evento.preventDefault();
 
-            itensMenu.forEach(link => {
-
-                link.classList.remove("active");
+                navegarPara(item.dataset.pagina);
 
             });
 
-            item.classList.add("active");
-
         });
+
+    window.addEventListener("hashchange", () => {
+
+        exibirPagina(obterPaginaAtual());
+
+    });
+
+    /* Atalhos da página inicial */
+
+    elementos.btnVerPlaylists.addEventListener(
+        "click",
+        () => navegarPara("playlists")
+    );
+
+    elementos.btnCriarPlaylistInicio.addEventListener(
+        "click",
+        abrirNovaPlaylist
+    );
+
+    elementos.btnMinhaContaInicio.addEventListener(
+        "click",
+        () => navegarPara("conta")
+    );
+
+    /* Logout */
+
+    elementos.btnSair.addEventListener(
+        "click",
+        realizarLogout
+    );
+
+    elementos.btnSairConta.addEventListener(
+        "click",
+        realizarLogout
+    );
+
+    /* Revalidar sessão ao restaurar página do cache */
+
+    window.addEventListener("pageshow", evento => {
+
+        if (evento.persisted) {
+
+            window.location.reload();
+
+        }
 
     });
 
 }
 
+
+
+
 async function iniciarAplicacao() {
 
+    elementos.btnNovaPlaylist.disabled = true;
+    elementos.btnCriarPlaylistInicio.disabled = true;
+    elementos.btnSair.disabled = true;
+    elementos.btnSairConta.disabled = true;
+
+    exibirPagina(obterPaginaAtual());
+
+    const usuarioAutenticado =
+        await carregarUsuario();
+
+    if (!usuarioAutenticado) {
+
+        return;
+
+    }
+
     configurarEventos();
+
+    elementos.btnNovaPlaylist.disabled = false;
+    elementos.btnCriarPlaylistInicio.disabled = false;
 
     await carregarPlaylists();
 

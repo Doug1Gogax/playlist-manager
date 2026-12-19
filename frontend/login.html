@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Playlist Manager</title>
+
+    <link rel="stylesheet" href="/css/auth.css">
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <section class="auth-card">
+
+            <header class="auth-header">
+
+                <div class="brand-icon" aria-hidden="true">
+                    &#9835;
+                </div>
+
+                <h1>Playlist Manager</h1>
+
+                <p>Sua música, do seu jeito.</p>
+
+            </header>
+
+            <div class="auth-divider"></div>
+
+            <div class="auth-intro">
+
+                <h2>Bem-vindo!</h2>
+
+                <p>Entre para gerenciar suas playlists.</p>
+
+            </div>
+
+            <div id="mensagem"
+                 class="mensagem"
+                 role="status"
+                 aria-live="polite"
+                 hidden>
+            </div>
+
+            <form id="formLogin">
+
+                <div class="form-group">
+
+                    <label for="email">E-mail</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="seu@email.com"
+                        autocomplete="username"
+                        maxlength="254"
+                        required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="senha">Senha</label>
+
+                    <div class="password-container">
+
+                        <input
+                            type="password"
+                            id="senha"
+                            name="senha"
+                            placeholder="Digite sua senha"
+                            autocomplete="current-password"
+                            maxlength="72"
+                            required>
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="senha"
+                            aria-label="Mostrar senha"
+                            aria-pressed="false">
+
+                            Mostrar
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <button
+                    type="submit"
+                    id="btnEntrar"
+                    class="btn-primary">
+
+                    Entrar
+
+                </button>
+
+            </form>
+
+            <footer class="auth-footer">
+
+                <p>
+                    Não possui uma conta?
+
+                    <a href="/cadastro.html">
+                        Cadastre-se
+                    </a>
+                </p>
+
+            </footer>
+
+        </section>
+
+        <p class="copyright">
+            Playlist Manager &copy; 2026
+        </p>
+
+    </main>
+
+    <script type="module" src="/js/auth.js"></script>
+
+</body>
+
+</html>

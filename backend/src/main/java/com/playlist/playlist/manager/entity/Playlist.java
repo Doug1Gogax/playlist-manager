@@ -1,29 +1,41 @@
 
 package com.playlist.playlist.manager.entity;
 
-import jakarta.persistence.*;
-import java.util.ArrayList;
-import java.util.List;
 import com.playlist.playlist.manager.util.NormalizadorTexto;
 
+import jakarta.persistence.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
-@Table(name = "playlists")
+@Table(
+    name = "playlists",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "uk_playlist_usuario_nome",
+            columnNames = {
+                "usuario_id",
+                "nome_normalizado"
+            }
+        )
+    }
+)
 public class Playlist {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String nome;
 
     @Column(
-    name = "nome_normalizado",
-    nullable = false,
-    unique = true,
-    length = 1024
-)
-private String nomeNormalizado;
+        name = "nome_normalizado",
+        nullable = false,
+        length = 1024
+    )
+    private String nomeNormalizado;
 
     private String descricao;
 
@@ -35,31 +47,45 @@ private String nomeNormalizado;
     @OrderColumn(name = "ordem")
     private List<Music> musicas = new ArrayList<>();
 
-    // Construtor vazio
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "usuario_id", nullable = false)
+    private Usuario usuario;
+
+
     public Playlist() {
     }
 
-    // Construtor com parâmetros
-    public Playlist(String nome, String descricao,
-                    List<Music> musicas) {
-        this.nome = nome;
+
+    public Playlist(String nome, String descricao) {
+        setNome(nome);
         this.descricao = descricao;
-        this.musicas = musicas;
     }
 
-    // Getters e Setters
+
     public Long getId() {
         return id;
     }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
 
     public String getNome() {
         return nome;
     }
 
     public void setNome(String nome) {
-    this.nome = nome;
-    this.nomeNormalizado = NormalizadorTexto.normalizar(nome);
+        this.nome = nome;
+        this.nomeNormalizado =
+                NormalizadorTexto.normalizar(nome);
     }
+
+
+    public String getNomeNormalizado() {
+        return nomeNormalizado;
+    }
+
 
     public String getDescricao() {
         return descricao;
@@ -69,15 +95,23 @@ private String nomeNormalizado;
         this.descricao = descricao;
     }
 
+
     public List<Music> getMusicas() {
         return musicas;
     }
 
-    public String getNomeNormalizado() {
-    return nomeNormalizado;
+    public void setMusicas(List<Music> musicas) {
+        this.musicas = musicas != null
+                ? new ArrayList<>(musicas)
+                : new ArrayList<>();
     }
 
-    public void setMusicas(List<Music> musicas) {
-        this.musicas = musicas;
+
+    public Usuario getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(Usuario usuario) {
+        this.usuario = usuario;
     }
 }

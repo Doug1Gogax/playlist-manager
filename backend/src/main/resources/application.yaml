@@ -3,29 +3,23 @@ spring:
   application:
     name: playlist-manager
 
-  # Configuração do banco de dados H2
   datasource:
-    url: jdbc:h2:mem:playlistdb
+    url: jdbc:h2:file:./data/playlistdb
     driver-class-name: org.h2.Driver
     username: sa
     password: ""
 
-  # Configuração do JPA e Hibernate
   jpa:
-    open-in-view: false
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
+
     show-sql: true
+
     properties:
       hibernate:
         format_sql: true
 
-  # Console do banco H2
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
+    open-in-view: false
 
-# Configuração do servidor
 server:
   port: 8080
