@@ -1,3 +1,4 @@
+
 package com.playlist.playlist.manager.config;
 
 import org.springframework.context.annotation.Bean;
@@ -20,10 +21,25 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
 
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/playlists", "/playlists/**")
-                .permitAll()
-                .anyRequest()
-                .authenticated()
+
+                // Recursos do frontend
+                .requestMatchers(
+                    "/",
+                    "/index.html",
+                    "/css/**",
+                    "/js/**",
+                    "/assets/**",
+                    "/favicon.ico"
+                ).permitAll()
+
+                // Endpoints da API REST
+                .requestMatchers(
+                    "/playlists",
+                    "/playlists/**"
+                ).permitAll()
+
+                // Demais requisições
+                .anyRequest().authenticated()
             );
 
         return http.build();

@@ -1,0 +1,7 @@
+
+spring:
+  web:
+    resources:
+      static-locations:
+        - file:../frontend/
+        - classpath:/static/
