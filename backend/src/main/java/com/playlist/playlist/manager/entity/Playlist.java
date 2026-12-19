@@ -4,6 +4,7 @@ package com.playlist.playlist.manager.entity;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import com.playlist.playlist.manager.util.NormalizadorTexto;
 
 @Entity
 @Table(name = "playlists")
@@ -15,6 +16,14 @@ public class Playlist {
 
     @Column(nullable = false, unique = true)
     private String nome;
+
+    @Column(
+    name = "nome_normalizado",
+    nullable = false,
+    unique = true,
+    length = 1024
+)
+private String nomeNormalizado;
 
     private String descricao;
 
@@ -48,7 +57,8 @@ public class Playlist {
     }
 
     public void setNome(String nome) {
-        this.nome = nome;
+    this.nome = nome;
+    this.nomeNormalizado = NormalizadorTexto.normalizar(nome);
     }
 
     public String getDescricao() {
@@ -61,6 +71,10 @@ public class Playlist {
 
     public List<Music> getMusicas() {
         return musicas;
+    }
+
+    public String getNomeNormalizado() {
+    return nomeNormalizado;
     }
 
     public void setMusicas(List<Music> musicas) {
