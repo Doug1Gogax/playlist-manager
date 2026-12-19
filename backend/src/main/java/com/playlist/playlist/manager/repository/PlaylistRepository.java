@@ -2,14 +2,33 @@
 package com.playlist.playlist.manager.repository;
 
 import com.playlist.playlist.manager.entity.Playlist;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-public interface PlaylistRepository extends JpaRepository<Playlist, Long> {
+import java.util.List;
+import java.util.Optional;
 
-    boolean existsByNomeNormalizado(String nomeNormalizado);
+@Repository
+public interface PlaylistRepository
+        extends JpaRepository<Playlist, Long> {
 
-    boolean existsByNomeNormalizadoAndIdNot(
+
+    List<Playlist> findAllByUsuario_Id(Long usuarioId);
+
+    Optional<Playlist> findByIdAndUsuario_Id(
+            Long id,
+            Long usuarioId
+    );
+
+    boolean existsByNomeNormalizadoAndUsuario_Id(
             String nomeNormalizado,
+            Long usuarioId
+    );
+
+    boolean existsByNomeNormalizadoAndUsuario_IdAndIdNot(
+            String nomeNormalizado,
+            Long usuarioId,
             Long id
     );
 }

@@ -1,134 +1,423 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
     <title>Playlist Manager</title>
 
     <link rel="stylesheet" href="css/style.css">
+
+    <link rel="stylesheet" href="css/usuario.css">
+
     <script type="module" src="js/app.js"></script>
+
 </head>
 
 <body>
 
     <!-- Menu lateral -->
+
     <aside class="sidebar">
 
         <div class="logo">
+
             <span class="logo-icon" aria-hidden="true">♫</span>
+
             <h2>Playlist Manager</h2>
+
         </div>
 
+        <!-- Usuário autenticado -->
+
+        <div class="usuario-perfil">
+
+            <div class="usuario-avatar"
+                 id="avatarUsuario"
+                 aria-hidden="true">
+                ?
+            </div>
+
+            <div class="usuario-informacoes">
+
+                <strong id="nomeUsuario">
+                    Carregando...
+                </strong>
+
+                <span class="usuario-status"
+                      id="statusUsuario">
+                    Verificando sessão...
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- Navegação principal -->
+
         <nav aria-label="Menu principal">
-            <span class="menu-title">MENU PRINCIPAL</span>
 
-            <a href="#inicio" class="menu-item active">
+            <span class="menu-title">
+                MENU PRINCIPAL
+            </span>
+
+            <a href="#inicio"
+               class="menu-item active"
+               data-pagina="inicio">
+
                 Início
+
             </a>
 
-            <a href="#playlists" class="menu-item">
+            <a href="#playlists"
+               class="menu-item"
+               data-pagina="playlists">
+
                 Minhas playlists
+
             </a>
+
+            <a href="#conta"
+               class="menu-item"
+               data-pagina="conta">
+
+                Minha conta
+
+            </a>
+
         </nav>
 
+        <!-- Rodapé do menu -->
+
         <div class="sidebar-footer">
+
+            <button id="btnSair"
+                    class="btn-sair"
+                    type="button"
+                    disabled>
+
+                <span aria-hidden="true">↪</span>
+
+                Sair
+
+            </button>
+
             <p>Playlist Manager</p>
+
             <small>Versão 1.0</small>
+
         </div>
 
     </aside>
 
     <!-- Conteúdo principal -->
+
     <main class="main-content" id="inicio">
 
+        <!-- Cabeçalho -->
+
         <header class="header">
+
             <div>
-                <h1>Minhas playlists</h1>
-                <p>Organize suas músicas em um só lugar.</p>
+
+                <h1 id="tituloPagina">
+                    Minhas playlists
+                </h1>
+
+                <p id="subtituloPagina">
+                    Organize suas músicas em um só lugar.
+                </p>
+
             </div>
 
             <button id="btnNovaPlaylist"
                     class="btn btn-primary"
                     type="button">
+
                 + Nova playlist
+
             </button>
+
         </header>
 
-        <!-- Indicadores -->
-        <section class="dashboard"
-                 aria-label="Resumo das playlists">
-
-            <article class="stat-card">
-                <span>Total de playlists</span>
-                <strong id="totalPlaylists">0</strong>
-            </article>
-
-            <article class="stat-card">
-                <span>Total de músicas</span>
-                <strong id="totalMusicas">0</strong>
-            </article>
-
-        </section>
-
         <!-- Mensagens do sistema -->
+
         <div id="mensagem"
              class="mensagem"
              role="status"
              aria-live="polite"
              hidden>
+
         </div>
 
-        <!-- Pesquisa -->
-        <section class="toolbar" id="playlists">
+        <!-- Indicadores -->
 
-            <div class="search-container">
-                <label for="campoPesquisa">
-                    Pesquisar playlists
-                </label>
+        <section class="dashboard"
+                 id="indicadoresDashboard"
+                 aria-label="Resumo das playlists">
 
-                <input
-                    type="search"
-                    id="campoPesquisa"
-                    placeholder="Digite o nome da playlist..."
-                    autocomplete="off">
-            </div>
+            <article class="stat-card">
+
+                <span>Total de playlists</span>
+
+                <strong id="totalPlaylists">0</strong>
+
+            </article>
+
+            <article class="stat-card">
+
+                <span>Total de músicas</span>
+
+                <strong id="totalMusicas">0</strong>
+
+            </article>
+
+        </section>
+
+        <!-- Página inicial -->
+
+        <section id="paginaInicio"
+                 class="pagina-inicio"
+                 hidden>
+
+            <article class="boas-vindas">
+
+                <div class="boas-vindas-icone"
+                     aria-hidden="true">
+                    ♫
+                </div>
+
+                <h2 id="saudacaoUsuario">
+                    Bem-vindo ao Playlist Manager!
+                </h2>
+
+                <p>
+                    Seu espaço para organizar músicas,
+                    criar playlists e reunir seus artistas favoritos.
+                </p>
+
+                <button id="btnVerPlaylists"
+                        class="btn btn-primary"
+                        type="button">
+
+                    Ver minhas playlists
+
+                </button>
+
+            </article>
+
+            <section class="atalhos-dashboard">
+
+                <article class="atalho-card">
+
+                    <h3>Crie suas playlists</h3>
+
+                    <p>
+                        Organize suas músicas por gênero,
+                        artista ou momento.
+                    </p>
+
+                    <button id="btnCriarPlaylistInicio"
+                            class="btn btn-secondary"
+                            type="button">
+
+                        Criar playlist
+
+                    </button>
+
+                </article>
+
+                <article class="atalho-card">
+
+                    <h3>Minha conta</h3>
+
+                    <p>
+                        Consulte suas informações
+                        e os dados do seu perfil.
+                    </p>
+
+                    <button id="btnMinhaContaInicio"
+                            class="btn btn-secondary"
+                            type="button">
+
+                        Acessar minha conta
+
+                    </button>
+
+                </article>
+
+            </section>
 
         </section>
 
-        <!-- Cards das playlists -->
-        <section id="listaPlaylists"
-                 class="playlist-grid"
-                 aria-label="Playlists cadastradas">
+        <!-- Página de playlists -->
 
-            <p id="estadoVazio">
-                Nenhuma playlist cadastrada.
-            </p>
+        <div id="paginaPlaylists">
+
+            <!-- Pesquisa -->
+
+            <section class="toolbar" id="playlists">
+
+                <div class="search-container">
+
+                    <label for="campoPesquisa">
+
+                        Pesquisar playlists
+
+                    </label>
+
+                    <input
+                        type="search"
+                        id="campoPesquisa"
+                        placeholder="Digite o nome da playlist..."
+                        autocomplete="off">
+
+                </div>
+
+            </section>
+
+            <!-- Cards das playlists -->
+
+            <section id="listaPlaylists"
+                     class="playlist-grid"
+                     aria-label="Playlists cadastradas">
+
+                <p id="estadoVazio">
+
+                    Nenhuma playlist cadastrada.
+
+                </p>
+
+            </section>
+
+        </div>
+
+        <!-- Página Minha conta -->
+
+        <section id="paginaConta"
+                 class="pagina-conta"
+                 hidden>
+
+            <article class="conta-card">
+
+                <div class="conta-cabecalho">
+
+                    <div class="conta-avatar"
+                         id="avatarConta"
+                         aria-hidden="true">
+
+                        ?
+
+                    </div>
+
+                    <div>
+
+                        <h2 id="nomePerfilConta">
+
+                            Meu perfil
+
+                        </h2>
+
+                        <p>Informações da sua conta</p>
+
+                    </div>
+
+                </div>
+
+                <div class="conta-dados">
+
+                    <div class="conta-campo">
+
+                        <span>Nome completo</span>
+
+                        <strong id="contaNome">—</strong>
+
+                    </div>
+
+                    <div class="conta-campo">
+
+                        <span>E-mail</span>
+
+                        <strong id="contaEmail">—</strong>
+
+                    </div>
+
+                    <div class="conta-campo">
+
+                        <span>Identificador do usuário</span>
+
+                        <strong id="contaId">—</strong>
+
+                    </div>
+
+                    <div class="conta-campo">
+
+                        <span>Situação da conta</span>
+
+                        <strong id="contaStatus">—</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="conta-seguranca">
+
+                    <h3>Segurança da conta</h3>
+
+                    <p>
+                        Suas playlists estão vinculadas
+                        à sua conta de usuário.
+                    </p>
+
+                    <button id="btnSairConta"
+                            class="btn btn-danger"
+                            type="button"
+                            disabled>
+
+                        Encerrar sessão
+
+                    </button>
+
+                </div>
+
+            </article>
 
         </section>
+
+        <!-- Rodapé -->
 
         <footer class="footer">
+
             <p>Playlist Manager &copy; 2026</p>
+
         </footer>
 
     </main>
 
     <!-- Modal de cadastro e edição -->
+
     <dialog id="modalPlaylist" class="modal">
 
         <div class="modal-content">
 
             <div class="modal-header">
+
                 <h2 id="tituloModal">Nova playlist</h2>
 
                 <button id="btnFecharModal"
                         type="button"
                         class="btn-close"
                         aria-label="Fechar formulário">
+
                     &times;
+
                 </button>
+
             </div>
 
             <form id="formPlaylist">
@@ -136,8 +425,11 @@
                 <input type="hidden" id="playlistId">
 
                 <div class="form-group">
+
                     <label for="nomePlaylist">
+
                         Nome da playlist *
+
                     </label>
 
                     <input
@@ -146,11 +438,15 @@
                         maxlength="255"
                         placeholder="Ex: Minhas favoritas"
                         required>
+
                 </div>
 
                 <div class="form-group">
+
                     <label for="descricaoPlaylist">
+
                         Descrição
+
                     </label>
 
                     <textarea
@@ -158,21 +454,28 @@
                         rows="3"
                         maxlength="255"
                         placeholder="Descreva sua playlist">
+
                     </textarea>
+
                 </div>
 
                 <!-- Cadastro das músicas -->
+
                 <section class="music-section">
 
                     <div class="section-header">
+
                         <h3>Músicas</h3>
 
                         <button
                             type="button"
                             id="btnAdicionarMusica"
                             class="btn btn-secondary">
+
                             + Adicionar música
+
                         </button>
+
                     </div>
 
                     <div id="listaMusicas"></div>
@@ -184,12 +487,16 @@
                     <button type="button"
                             id="btnCancelar"
                             class="btn btn-secondary">
+
                         Cancelar
+
                     </button>
 
                     <button type="submit"
                             class="btn btn-primary">
+
                         Salvar playlist
+
                     </button>
 
                 </div>
@@ -201,59 +508,87 @@
     </dialog>
 
     <!-- Modelo de formulário de música -->
+
     <template id="templateMusica">
 
         <div class="music-item">
 
             <div class="form-group">
+
                 <label>
+
                     Título da música *
+
                     <input type="text"
                            class="musica-titulo"
                            maxlength="255"
                            required>
+
                 </label>
+
             </div>
 
             <div class="form-group">
+
                 <label>
+
                     Artista
+
                     <input type="text"
                            class="musica-artista"
                            maxlength="255">
+
                 </label>
+
             </div>
 
             <div class="form-group">
+
                 <label>
+
                     Álbum
+
                     <input type="text"
                            class="musica-album"
                            maxlength="255">
+
                 </label>
+
             </div>
 
             <div class="form-group">
+
                 <label>
+
                     Ano
+
                     <input type="text"
                            class="musica-ano"
                            maxlength="255">
+
                 </label>
+
             </div>
 
             <div class="form-group">
+
                 <label>
+
                     Gênero
+
                     <input type="text"
                            class="musica-genero"
                            maxlength="255">
+
                 </label>
+
             </div>
 
             <button type="button"
                     class="btn btn-danger btn-remover-musica">
+
                 Remover música
+
             </button>
 
         </div>
@@ -261,37 +596,54 @@
     </template>
 
     <!-- Modal de visualização -->
+
     <dialog id="modalDetalhes" class="modal">
 
         <div class="modal-content">
 
             <div class="modal-header">
+
                 <h2 id="nomeDetalhes"></h2>
 
                 <button type="button"
                         id="btnFecharDetalhes"
                         class="btn-close"
                         aria-label="Fechar detalhes">
+
                     &times;
+
                 </button>
+
             </div>
 
             <p id="descricaoDetalhes"></p>
 
             <div class="table-container">
+
                 <table>
+
                     <thead>
+
                         <tr>
+
                             <th>Título</th>
+
                             <th>Artista</th>
+
                             <th>Álbum</th>
+
                             <th>Ano</th>
+
                             <th>Gênero</th>
+
                         </tr>
+
                     </thead>
 
                     <tbody id="tabelaMusicas"></tbody>
+
                 </table>
+
             </div>
 
         </div>
@@ -299,4 +651,5 @@
     </dialog>
 
 </body>
+
 </html>

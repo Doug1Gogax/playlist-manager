@@ -1,0 +1,445 @@
+
+/* =========================================
+   ÁREA DO USUÁRIO AUTENTICADO
+========================================= */
+
+[hidden] {
+    display: none !important;
+}
+
+.usuario-perfil {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 12px;
+    margin: 20px 0;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+}
+
+.usuario-avatar {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #2563eb;
+    color: #ffffff;
+    border-radius: 50%;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.usuario-informacoes {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+}
+
+.usuario-informacoes strong {
+    color: #1e293b;
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.usuario-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.usuario-status.conectado {
+    color: #15803d;
+}
+
+.usuario-status.conectado::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+}
+
+.usuario-status.desconectado {
+    color: #b91c1c;
+}
+
+/* =========================================
+   BOTÃO SAIR
+========================================= */
+
+.btn-sair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s,
+                color 0.2s,
+                border-color 0.2s;
+}
+
+.btn-sair span {
+    font-size: 20px;
+}
+
+.btn-sair:hover:not(:disabled) {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.btn-sair:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.btn-sair:focus-visible {
+    outline: 3px solid #fca5a5;
+    outline-offset: 3px;
+}
+
+/* =========================================
+   NAVEGAÇÃO
+========================================= */
+
+.menu-item[data-pagina] {
+    cursor: pointer;
+}
+
+.menu-item[aria-current="page"] {
+    background: #dbeafe;
+    color: #2563eb;
+    font-weight: 600;
+}
+
+/* =========================================
+   PÁGINA INICIAL
+========================================= */
+
+.pagina-inicio {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 24px;
+    margin-bottom: 30px;
+}
+
+.boas-vindas {
+    padding: 40px 30px;
+    background: linear-gradient(
+        135deg,
+        #ffffff,
+        #eff6ff,
+        #dbeafe
+    );
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.boas-vindas-icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 22px;
+    background: #2563eb;
+    color: #ffffff;
+    border-radius: 20px;
+    font-size: 42px;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.20);
+}
+
+.boas-vindas h2 {
+    margin-bottom: 14px;
+    color: #1e293b;
+    font-size: 28px;
+    overflow-wrap: anywhere;
+}
+
+.boas-vindas p {
+    max-width: 580px;
+    margin: 0 auto 24px;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+/* =========================================
+   ATALHOS DO DASHBOARD
+========================================= */
+
+.atalhos-dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.atalho-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.05);
+    transition: box-shadow 0.2s;
+}
+
+.atalho-card:hover {
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.10);
+}
+
+.atalho-card h3 {
+    margin-bottom: 12px;
+    color: #1e293b;
+    font-size: 19px;
+}
+
+.atalho-card p {
+    margin-bottom: 20px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.atalho-card button {
+    margin-top: auto;
+}
+
+/* =========================================
+   PÁGINA MINHA CONTA
+========================================= */
+
+.pagina-conta {
+    width: 100%;
+    margin-top: 24px;
+    margin-bottom: 30px;
+}
+
+.conta-card {
+    width: 100%;
+    max-width: 850px;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(37, 99, 235, 0.06);
+}
+
+.conta-cabecalho {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 25px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.conta-cabecalho > div {
+    min-width: 0;
+}
+
+.conta-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 82px;
+    height: 82px;
+    min-width: 82px;
+    background: #2563eb;
+    color: #ffffff;
+    border-radius: 50%;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.conta-cabecalho h2 {
+    margin-bottom: 7px;
+    color: #1e293b;
+    font-size: 25px;
+    overflow-wrap: anywhere;
+}
+
+.conta-cabecalho p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Dados do usuário */
+
+.conta-dados {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.conta-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.conta-campo span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.conta-campo strong {
+    color: #1e293b;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+#contaStatus.ativo {
+    color: #15803d;
+}
+
+#contaStatus.inativo {
+    color: #b91c1c;
+}
+
+/* =========================================
+   SEGURANÇA DA CONTA
+========================================= */
+
+.conta-seguranca {
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.conta-seguranca h3 {
+    margin-bottom: 12px;
+    color: #1e293b;
+    font-size: 19px;
+}
+
+.conta-seguranca p {
+    margin-bottom: 20px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.conta-seguranca button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 1024px) {
+
+    .conta-card {
+        padding: 25px;
+    }
+
+    .boas-vindas {
+        padding: 30px 20px;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .usuario-perfil {
+        margin: 12px 0;
+        padding: 12px;
+    }
+
+    .usuario-avatar {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        font-size: 15px;
+    }
+
+    .atalhos-dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .conta-dados {
+        grid-template-columns: 1fr;
+    }
+
+    .conta-card {
+        padding: 22px;
+    }
+
+    .boas-vindas h2 {
+        font-size: 23px;
+    }
+
+    .conta-avatar {
+        width: 65px;
+        height: 65px;
+        min-width: 65px;
+        font-size: 24px;
+    }
+
+    .conta-cabecalho h2 {
+        font-size: 21px;
+    }
+
+    .btn-sair {
+        margin-bottom: 12px;
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .conta-card {
+        padding: 16px;
+    }
+
+    .conta-cabecalho {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .boas-vindas {
+        padding: 25px 15px;
+    }
+
+    .boas-vindas h2 {
+        font-size: 21px;
+    }
+
+    .atalho-card {
+        padding: 20px;
+    }
+
+    .conta-campo {
+        padding: 14px;
+    }
+
+}

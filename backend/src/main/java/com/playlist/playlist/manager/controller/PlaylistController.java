@@ -1,3 +1,4 @@
+
 package com.playlist.playlist.manager.controller;
 
 import com.playlist.playlist.manager.dto.PlaylistRequestDTO;
@@ -8,6 +9,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,46 +24,74 @@ public class PlaylistController {
         this.service = service;
     }
 
-    
+
     @PostMapping
     public ResponseEntity<PlaylistResponseDTO> criar(
-            @Valid @RequestBody PlaylistRequestDTO dto) {
+            @Valid @RequestBody PlaylistRequestDTO dto,
+            Authentication authentication) {
+
+        PlaylistResponseDTO playlist = service.criar(
+                dto,
+                authentication.getName()
+        );
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(service.criar(dto));
+                .body(playlist);
     }
 
-    
+
     @GetMapping
-    public ResponseEntity<List<PlaylistResponseDTO>> listarTodas() {
+    public ResponseEntity<List<PlaylistResponseDTO>> listarTodas(
+            Authentication authentication) {
 
-        return ResponseEntity.ok(service.listarTodas());
+        return ResponseEntity.ok(
+                service.listarTodas(
+                        authentication.getName()
+                )
+        );
     }
 
-    
+
     @GetMapping("/{id}")
     public ResponseEntity<PlaylistResponseDTO> buscarPorId(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
 
-        return ResponseEntity.ok(service.buscarPorId(id));
+        return ResponseEntity.ok(
+                service.buscarPorId(
+                        id,
+                        authentication.getName()
+                )
+        );
     }
 
-    
+
     @PutMapping("/{id}")
     public ResponseEntity<PlaylistResponseDTO> atualizar(
             @PathVariable Long id,
-            @Valid @RequestBody PlaylistRequestDTO dto) {
+            @Valid @RequestBody PlaylistRequestDTO dto,
+            Authentication authentication) {
 
-        return ResponseEntity.ok(service.atualizar(id, dto));
+        return ResponseEntity.ok(
+                service.atualizar(
+                        id,
+                        dto,
+                        authentication.getName()
+                )
+        );
     }
 
-    
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> excluir(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
 
-        service.excluir(id);
+        service.excluir(
+                id,
+                authentication.getName()
+        );
 
         return ResponseEntity.noContent().build();
     }
