@@ -5,3 +5,22 @@ spring:
       static-locations:
         - file:../frontend/
         - classpath:/static/
+
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+app:
+  recuperacao-senha:
+    url-base: ${APP_URL_BASE:http://localhost:8080}
+    validade-minutos: 15
+    remetente: nao-responda@playlist-manager.test

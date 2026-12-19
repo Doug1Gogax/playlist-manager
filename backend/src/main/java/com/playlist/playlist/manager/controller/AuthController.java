@@ -4,6 +4,8 @@ package com.playlist.playlist.manager.controller;
 import com.playlist.playlist.manager.dto.CadastroUsuarioDTO;
 import com.playlist.playlist.manager.dto.LoginDTO;
 import com.playlist.playlist.manager.dto.UsuarioResponseDTO;
+import com.playlist.playlist.manager.entity.Usuario;
+import com.playlist.playlist.manager.repository.UsuarioRepository;
 import com.playlist.playlist.manager.service.UsuarioService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,7 +14,6 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -22,7 +23,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
-
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -35,33 +35,31 @@ import java.util.Map;
 public class AuthController {
 
     private final UsuarioService usuarioService;
+    private final UsuarioRepository usuarioRepository;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
 
     public AuthController(
             UsuarioService usuarioService,
+            UsuarioRepository usuarioRepository,
             AuthenticationManager authenticationManager,
             SecurityContextRepository securityContextRepository) {
 
         this.usuarioService = usuarioService;
+        this.usuarioRepository = usuarioRepository;
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
     }
 
-    // Cadastrar novo usuário
     @PostMapping("/cadastro")
     public ResponseEntity<UsuarioResponseDTO> cadastrar(
             @Valid @RequestBody CadastroUsuarioDTO dto) {
 
-        UsuarioResponseDTO usuario =
-                usuarioService.cadastrar(dto);
-
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(usuario);
+                .body(usuarioService.cadastrar(dto));
     }
 
-    // Autenticar usuário
     @PostMapping("/login")
     public ResponseEntity<UsuarioResponseDTO> login(
             @Valid @RequestBody LoginDTO dto,
@@ -72,8 +70,9 @@ public class AuthController {
                 .strip()
                 .toLowerCase(Locale.ROOT);
 
-        if (dto.senha()
-                .getBytes(StandardCharsets.UTF_8).length > 72) {
+        if (dto.senha().getBytes(
+                StandardCharsets.UTF_8
+        ).length > 72) {
 
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
@@ -81,16 +80,22 @@ public class AuthController {
             );
         }
 
+        Long versaoSessao = usuarioRepository
+                .findByEmailIgnoreCase(email)
+                .map(Usuario::getVersaoSessao)
+                .orElse(-1L);
+
         Authentication authentication;
 
         try {
 
-            authentication = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(
-                            email,
-                            dto.senha()
-                    )
-            );
+            authentication =
+                    authenticationManager.authenticate(
+                        new UsernamePasswordAuthenticationToken(
+                                email,
+                                dto.senha()
+                        )
+                    );
 
         } catch (AuthenticationException exception) {
 
@@ -100,15 +105,17 @@ public class AuthController {
             );
         }
 
-        // Renovar o identificador da sessão
         request.getSession(true);
         request.changeSessionId();
 
-        // Invalidar o token CSRF anterior ao login
+        request.getSession().setAttribute(
+                "versaoSessao",
+                versaoSessao
+        );
+
         new HttpSessionCsrfTokenRepository()
                 .saveToken(null, request, response);
 
-        // Criar contexto de segurança
         SecurityContext context =
                 SecurityContextHolder.createEmptyContext();
 
@@ -116,44 +123,39 @@ public class AuthController {
 
         SecurityContextHolder.setContext(context);
 
-        // Salvar autenticação na sessão HTTP
         securityContextRepository.saveContext(
                 context,
                 request,
                 response
         );
 
-        UsuarioResponseDTO usuario =
+        return ResponseEntity.ok(
                 usuarioService.buscarPorEmail(
                         authentication.getName()
-                );
-
-        return ResponseEntity.ok(usuario);
+                )
+        );
     }
 
-    // Consultar usuário autenticado
     @GetMapping("/me")
     public ResponseEntity<UsuarioResponseDTO> consultarUsuario(
             Authentication authentication) {
 
-        UsuarioResponseDTO usuario =
+        return ResponseEntity.ok(
                 usuarioService.buscarPorEmail(
                         authentication.getName()
-                );
-
-        return ResponseEntity.ok(usuario);
+                )
+        );
     }
 
-    // Disponibilizar token CSRF para o frontend
     @GetMapping("/csrf")
     public ResponseEntity<Map<String, String>> obterCsrf(
             CsrfToken csrfToken) {
 
         return ResponseEntity.ok(
                 Map.of(
-                        "token", csrfToken.getToken(),
-                        "headerName", csrfToken.getHeaderName(),
-                        "parameterName", csrfToken.getParameterName()
+                    "token", csrfToken.getToken(),
+                    "headerName", csrfToken.getHeaderName(),
+                    "parameterName", csrfToken.getParameterName()
                 )
         );
     }

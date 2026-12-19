@@ -30,7 +30,7 @@ public class SecurityConfig {
 
         DaoAuthenticationProvider provider =
                 new DaoAuthenticationProvider(
-                    usuarioDetailsService
+                        usuarioDetailsService
                 );
 
         provider.setPasswordEncoder(passwordEncoder);
@@ -63,6 +63,8 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/login.html",
                     "/cadastro.html",
+                    "/esqueci-senha.html",
+                    "/redefinir-senha.html",
                     "/css/**",
                     "/js/**",
                     "/assets/**",
@@ -73,7 +75,9 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/auth/cadastro",
                     "/auth/login",
-                    "/auth/csrf"
+                    "/auth/csrf",
+                    "/auth/esqueci-senha",
+                    "/auth/redefinir-senha"
                 ).permitAll()
 
                 .anyRequest().authenticated()
@@ -81,16 +85,14 @@ public class SecurityConfig {
 
             .csrf(csrf -> {})
 
-            .sessionManagement(session -> session
-
-                .sessionCreationPolicy(
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(
                     SessionCreationPolicy.IF_REQUIRED
                 )
             )
 
-            .securityContext(context -> context
-
-                .securityContextRepository(
+            .securityContext(context ->
+                context.securityContextRepository(
                     securityContextRepository
                 )
             )
@@ -101,25 +103,26 @@ public class SecurityConfig {
 
             .requestCache(cache -> cache.disable())
 
-            .exceptionHandling(exception -> exception
-
-                .authenticationEntryPoint(
+            .exceptionHandling(exception ->
+                exception.authenticationEntryPoint(
                     (request, response, authException) -> {
 
                         String caminho =
-                            request.getRequestURI();
+                                request.getRequestURI();
 
                         String contexto =
-                            request.getContextPath();
+                                request.getContextPath();
 
                         boolean paginaInicial =
-                            caminho.equals(contexto + "/")
-                            || caminho.equals(
-                                contexto + "/index.html"
-                            );
+                                caminho.equals(contexto + "/")
+                                || caminho.equals(
+                                    contexto + "/index.html"
+                                );
 
                         boolean requisicaoGet =
-                            "GET".equals(request.getMethod());
+                                "GET".equals(
+                                    request.getMethod()
+                                );
 
                         if (paginaInicial && requisicaoGet) {
 
@@ -132,7 +135,6 @@ public class SecurityConfig {
                             response.setStatus(
                                 HttpStatus.UNAUTHORIZED.value()
                             );
-
                         }
                     }
                 )
@@ -149,13 +151,10 @@ public class SecurityConfig {
                 .deleteCookies("JSESSIONID")
 
                 .logoutSuccessHandler(
-                    (request, response, authentication) -> {
-
+                    (request, response, authentication) ->
                         response.setStatus(
                             HttpStatus.NO_CONTENT.value()
-                        );
-
-                    }
+                        )
                 )
             );
 

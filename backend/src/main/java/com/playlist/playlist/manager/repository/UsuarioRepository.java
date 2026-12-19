@@ -2,19 +2,38 @@
 package com.playlist.playlist.manager.repository;
 
 import com.playlist.playlist.manager.entity.Usuario;
-
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
-@Repository
 public interface UsuarioRepository
         extends JpaRepository<Usuario, Long> {
 
-    // Buscar usuário pelo e-mail
     Optional<Usuario> findByEmailIgnoreCase(String email);
 
-    // Verificar se o e-mail já está cadastrado
     boolean existsByEmailIgnoreCase(String email);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        SELECT u
+        FROM Usuario u
+        WHERE LOWER(u.email) = LOWER(:email)
+        """)
+    Optional<Usuario> buscarPorEmailParaAtualizacao(
+            @Param("email") String email
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        SELECT u
+        FROM Usuario u
+        WHERE u.id = :id
+        """)
+    Optional<Usuario> buscarPorIdParaAtualizacao(
+            @Param("id") Long id
+    );
 }

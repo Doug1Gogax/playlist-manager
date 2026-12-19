@@ -15,8 +15,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Objects;
 
-public class ValidacaoSessaoFilter extends OncePerRequestFilter {
+public class ValidacaoSessaoFilter
+        extends OncePerRequestFilter {
 
     private final UsuarioRepository usuarioRepository;
 
@@ -40,27 +42,35 @@ public class ValidacaoSessaoFilter extends OncePerRequestFilter {
 
         if (authentication != null
                 && authentication.isAuthenticated()
-                && !(authentication instanceof
-                    AnonymousAuthenticationToken)) {
+                && !(authentication
+                    instanceof AnonymousAuthenticationToken)) {
 
-            boolean usuarioValido = usuarioRepository
-                    .findByEmailIgnoreCase(
-                        authentication.getName()
-                    )
-                    .map(usuario -> usuario.isAtivo())
-                    .orElse(false);
+            HttpSession sessao = request.getSession(false);
 
-            if (!usuarioValido) {
+            Object versaoSessao = sessao == null
+                    ? null
+                    : sessao.getAttribute("versaoSessao");
+
+            boolean sessaoValida =
+                    usuarioRepository
+                        .findByEmailIgnoreCase(
+                                authentication.getName()
+                        )
+                        .map(usuario ->
+                            usuario.isAtivo()
+                            && Objects.equals(
+                                versaoSessao,
+                                usuario.getVersaoSessao()
+                            )
+                        )
+                        .orElse(false);
+
+            if (!sessaoValida) {
 
                 SecurityContextHolder.clearContext();
 
-                HttpSession session =
-                        request.getSession(false);
-
-                if (session != null) {
-
-                    session.invalidate();
-
+                if (sessao != null) {
+                    sessao.invalidate();
                 }
             }
         }
