@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="referrer" content="no-referrer">
+
+    <title>Redefinir senha | Playlist Manager</title>
+
+    <link rel="stylesheet" href="/css/auth.css">
+
+</head>
+
+<body>
+
+    <main class="auth-container">
+
+        <section class="auth-card">
+
+            <header class="auth-header">
+
+                <div class="brand-icon" aria-hidden="true">
+                    &#9835;
+                </div>
+
+                <h1>Playlist Manager</h1>
+
+                <p>Sua música, do seu jeito.</p>
+
+            </header>
+
+            <div class="auth-divider"></div>
+
+            <div class="auth-intro" id="introducao">
+
+                <h2>Redefinir senha</h2>
+
+                <p>
+                    Cadastre uma nova senha para recuperar
+                    o acesso à sua conta.
+                </p>
+
+            </div>
+
+            <div class="recovery-info" id="informacaoSenha">
+
+                Sua nova senha deve possuir pelo menos
+                <strong>8 caracteres.</strong>
+
+            </div>
+
+            <div id="mensagem"
+                 class="mensagem"
+                 role="status"
+                 aria-live="polite"
+                 hidden>
+            </div>
+
+            <form id="formRedefinirSenha" method="post">
+
+                <div class="form-group">
+
+                    <label for="novaSenha">
+                        Nova senha
+                    </label>
+
+                    <div class="password-container">
+
+                        <input
+                            type="password"
+                            id="novaSenha"
+                            name="novaSenha"
+                            placeholder="Digite a nova senha"
+                            autocomplete="new-password"
+                            minlength="8"
+                            maxlength="72"
+                            required>
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="novaSenha"
+                            aria-label="Mostrar nova senha"
+                            aria-pressed="false">
+
+                            Mostrar
+
+                        </button>
+
+                    </div>
+
+                    <small>
+                        Utilize uma senha forte e exclusiva.
+                    </small>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="confirmarSenha">
+                        Confirmar nova senha
+                    </label>
+
+                    <div class="password-container">
+
+                        <input
+                            type="password"
+                            id="confirmarSenha"
+                            name="confirmarSenha"
+                            placeholder="Confirme a nova senha"
+                            autocomplete="new-password"
+                            minlength="8"
+                            maxlength="72"
+                            required>
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="confirmarSenha"
+                            aria-label="Mostrar confirmação da senha"
+                            aria-pressed="false">
+
+                            Mostrar
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <button
+                    type="submit"
+                    id="btnRedefinirSenha"
+                    class="btn-primary"
+                    disabled>
+
+                    Redefinir senha
+
+                </button>
+
+                <a href="/login.html"
+                   class="btn-secondary">
+
+                    Voltar para o login
+
+                </a>
+
+            </form>
+
+            <div id="linkInvalido" hidden>
+
+                <a href="/esqueci-senha.html"
+                   class="btn-secondary">
+
+                    Solicitar novo link
+
+                </a>
+
+                <a href="/login.html"
+                   class="btn-secondary">
+
+                    Voltar para o login
+
+                </a>
+
+            </div>
+
+            <div id="recuperacaoConcluida"
+                 class="recovery-success"
+                 role="status"
+                 hidden>
+
+                <div class="recovery-success-icon"
+                     aria-hidden="true">
+
+                    &#10003;
+
+                </div>
+
+                <h2>Senha redefinida!</h2>
+
+                <p>
+                    Sua senha foi alterada com sucesso.
+                    Agora você pode acessar sua conta
+                    utilizando a nova senha.
+                </p>
+
+                <a href="/login.html"
+                   class="btn-secondary">
+
+                    Ir para o login
+
+                </a>
+
+            </div>
+
+            <noscript>
+
+                <p class="mensagem erro">
+
+                    Ative o JavaScript para redefinir
+                    sua senha.
+
+                </p>
+
+            </noscript>
+
+        </section>
+
+        <p class="copyright">
+            Playlist Manager &copy; 2026
+        </p>
+
+    </main>
+
+    <script type="module"
+            src="/js/recuperacao-senha.js">
+    </script>
+
+</body>
+
+</html>

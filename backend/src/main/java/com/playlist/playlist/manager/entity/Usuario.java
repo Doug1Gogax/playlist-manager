@@ -14,7 +14,11 @@ public class Usuario {
     @Column(nullable = false, length = 150)
     private String nome;
 
-    @Column(nullable = false, unique = true, length = 254)
+    @Column(
+        nullable = false,
+        unique = true,
+        length = 254
+    )
     private String email;
 
     @Column(nullable = false, length = 255)
@@ -23,19 +27,23 @@ public class Usuario {
     @Column(nullable = false)
     private boolean ativo = true;
 
-    // Construtor padrão
+    @Column(name = "versao_sessao")
+    private Long versaoSessao = 0L;
+
     public Usuario() {
     }
 
-    // Construtor com parâmetros
-    public Usuario(String nome, String email, String senha) {
+    public Usuario(
+            String nome,
+            String email,
+            String senha) {
+
         this.nome = nome;
         this.email = email;
         this.senha = senha;
         this.ativo = true;
+        this.versaoSessao = 0L;
     }
-
-    // Getters e Setters
 
     public Long getId() {
         return id;
@@ -75,5 +83,15 @@ public class Usuario {
 
     public void setAtivo(boolean ativo) {
         this.ativo = ativo;
+    }
+
+    public Long getVersaoSessao() {
+        return versaoSessao == null
+                ? 0L
+                : versaoSessao;
+    }
+
+    public void invalidarSessoes() {
+        this.versaoSessao = getVersaoSessao() + 1L;
     }
 }
