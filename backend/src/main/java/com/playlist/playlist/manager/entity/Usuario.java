@@ -1,4 +1,3 @@
-
 package com.playlist.playlist.manager.entity;
 
 import jakarta.persistence.*;
@@ -14,11 +13,7 @@ public class Usuario {
     @Column(nullable = false, length = 150)
     private String nome;
 
-    @Column(
-        nullable = false,
-        unique = true,
-        length = 254
-    )
+    @Column(nullable = false, unique = true, length = 254)
     private String email;
 
     @Column(nullable = false, length = 255)
@@ -30,13 +25,9 @@ public class Usuario {
     @Column(name = "versao_sessao")
     private Long versaoSessao = 0L;
 
-    public Usuario() {
-    }
+    public Usuario() {}
 
-    public Usuario(
-            String nome,
-            String email,
-            String senha) {
+    public Usuario(String nome, String email, String senha) {
 
         this.nome = nome;
         this.email = email;
@@ -86,9 +77,7 @@ public class Usuario {
     }
 
     public Long getVersaoSessao() {
-        return versaoSessao == null
-                ? 0L
-                : versaoSessao;
+        return versaoSessao == null ? 0L : versaoSessao;
     }
 
     public void invalidarSessoes() {

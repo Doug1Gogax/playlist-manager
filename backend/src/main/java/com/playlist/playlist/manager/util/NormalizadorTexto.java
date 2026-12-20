@@ -1,4 +1,3 @@
-
 package com.playlist.playlist.manager.util;
 
 import java.text.Normalizer;
@@ -6,8 +5,7 @@ import java.util.Locale;
 
 public final class NormalizadorTexto {
 
-    private NormalizadorTexto() {
-    }
+    private NormalizadorTexto() {}
 
     public static String normalizar(String texto) {
 
@@ -15,12 +13,10 @@ public final class NormalizadorTexto {
             return "";
         }
 
-        return Normalizer
-                .normalize(texto, Normalizer.Form.NFD)
+        return Normalizer.normalize(texto, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}+", "")
                 .toLowerCase(Locale.ROOT)
                 .strip()
                 .replaceAll("\\s+", " ");
-
     }
 }

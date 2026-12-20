@@ -1,30 +1,14 @@
-
 package com.playlist.playlist.manager.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record RedefinicaoSenhaDTO(
-
-    @NotBlank(message = "O token é obrigatório")
-    @Size(max = 128, message = "Token inválido")
-    String token,
-
-    @NotBlank(message = "A nova senha é obrigatória")
-    @Size(
-        min = 8,
-        max = 72,
-        message = "A senha deve ter entre 8 e 72 caracteres"
-    )
-    String novaSenha,
-
-    @NotBlank(message = "Confirme a nova senha")
-    @Size(
-        min = 8,
-        max = 72,
-        message = "A confirmação deve ter entre 8 e 72 caracteres"
-    )
-    String confirmarSenha
-
-) {
-}
+        @NotBlank(message = "O token é obrigatório") @Size(max = 128, message = "Token inválido")
+                String token,
+        @NotBlank(message = "A nova senha é obrigatória")
+                @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres")
+                String novaSenha,
+        @NotBlank(message = "Confirme a nova senha")
+                @Size(min = 8, max = 72, message = "A confirmação deve ter entre 8 e 72 caracteres")
+                String confirmarSenha) {}
