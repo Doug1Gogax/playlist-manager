@@ -1,4 +1,3 @@
-
 package com.playlist.playlist.manager.repository;
 
 import com.playlist.playlist.manager.entity.Playlist;
@@ -13,11 +12,15 @@ import java.util.Optional;
 public interface PlaylistRepository
         extends JpaRepository<Playlist, Long> {
 
-
     List<Playlist> findAllByUsuario_Id(Long usuarioId);
 
     Optional<Playlist> findByIdAndUsuario_Id(
             Long id,
+            Long usuarioId
+    );
+
+    Optional<Playlist> findByNomeNormalizadoAndUsuario_Id(
+            String nomeNormalizado,
             Long usuarioId
     );
 

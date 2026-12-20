@@ -39,6 +39,8 @@ public class PlaylistService {
             PlaylistRequestDTO dto,
             String email) {
 
+
+
         Usuario usuario = buscarUsuario(email);
 
         String nomeNormalizado =
@@ -146,6 +148,55 @@ public class PlaylistService {
         repository.delete(playlist);
     }
 
+    @Transactional(readOnly = true)
+public PlaylistResponseDTO buscarPorNome(
+        String nome,
+        String email) {
+
+    Usuario usuario = buscarUsuario(email);
+
+    Playlist playlist = buscarEntidadePorNome(
+            nome,
+            usuario.getId()
+    );
+
+    return converterParaDTO(playlist);
+}
+
+@Transactional
+public void excluirPorNome(
+        String nome,
+        String email) {
+
+    Usuario usuario = buscarUsuario(email);
+
+    Playlist playlist = buscarEntidadePorNome(
+            nome,
+            usuario.getId()
+    );
+
+    repository.delete(playlist);
+}
+
+private Playlist buscarEntidadePorNome(
+        String nome,
+        Long usuarioId) {
+
+    String nomeNormalizado =
+            validarNomeNormalizado(nome);
+
+    return repository
+            .findByNomeNormalizadoAndUsuario_Id(
+                    nomeNormalizado,
+                    usuarioId
+            )
+            .orElseThrow(() ->
+                    new NoSuchElementException(
+                            "Playlist não encontrada: " + nome
+                    )
+            );
+}
+
 
     private Usuario buscarUsuario(String email) {
 
@@ -242,4 +293,7 @@ public class PlaylistService {
                 musicas
         );
     }
+
+
+
 }

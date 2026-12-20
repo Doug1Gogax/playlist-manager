@@ -1,18 +1,26 @@
 # 🎵 Playlist Manager
 
-## 📌 Sobre o projeto
+## Sobre o projeto
 
-## 📌 Sobre o projeto
+O Playlist Manager foi desenvolvido como parte de um desafio técnico
+para uma vaga de Desenvolvedor Full Stack Júnior.
 
-O Playlist Manager é uma aplicação desenvolvida como parte de um desafio técnico para uma vaga de Desenvolvedor Full Stack Júnior, com o objetivo de demonstrar e fortalecer meus conhecimentos em desenvolvimento de software.
+O objetivo do projeto é colocar em prática meus conhecimentos em
+desenvolvimento de software, criando uma aplicação que permite
+gerenciar playlists e músicas.
 
-O projeto contou com o auxílio de ferramentas de Inteligência Artificial (IA) e teve como referência o livro **Clean Code**, de Robert C. Martin, buscando aplicar boas práticas de programação, organização, legibilidade e qualidade de código.
+Durante o desenvolvimento, utilizei ferramentas de Inteligência
+Artificial como apoio nos estudos e na resolução de dúvidas.
+Também utilizei como referência o livro Clean Code, de Robert C. Martin,
+buscando melhorar a organização e a leitura do código.
 
-Os testes e as validações de software foram realizados aplicando conhecimentos adquiridos na mentoria de testes de software do Júlio de Lima.
+Para os testes, apliquei conhecimentos adquiridos na mentoria
+de testes de software do Júlio de Lima.
 
-Este projeto representa minha evolução profissional, integrando conhecimentos de desenvolvimento Full Stack e Quality Assurance (QA).
+Como desenvolvedor em formação, este projeto foi uma oportunidade
+de aprender novos conceitos e melhorar meus conhecimentos na prática.
 
-## 🚀 Tecnologias utilizadas
+## Tecnologias utilizadas
 
 ### Backend
 
@@ -22,20 +30,17 @@ Este projeto representa minha evolução profissional, integrando conhecimentos 
 - Spring Data JPA
 - Hibernate
 - Maven
-- API REST
 - BCrypt
 
 ### Frontend
 
-- HTML5
-- CSS3
+- HTML
+- CSS
 - JavaScript
 
 ### Banco de dados
 
 - H2 Database
-- Banco persistente para desenvolvimento
-- Banco em memória para testes automatizados
 
 ### Ferramentas
 
@@ -46,21 +51,24 @@ Este projeto representa minha evolução profissional, integrando conhecimentos 
 - JUnit
 - Visual Studio Code
 
-## ⚙️ Funcionalidades
+## Funcionalidades
 
 - Cadastro de usuários.
-- Autenticação e login.
-- Logout e gerenciamento de sessões.
-- Criação, edição, listagem e exclusão de playlists.
+- Login e logout.
+- Criação, edição e exclusão de playlists.
+- Listagem de playlists.
 - Adição e remoção de músicas.
-- Isolamento de playlists por usuário.
+- Cada usuário possui suas próprias playlists.
 - Validação de playlists duplicadas.
-- Recuperação de senha por e-mail em ambiente de desenvolvimento.
-- Tokens de recuperação com validade de 15 minutos e utilização única.
-- Invalidação de sessões anteriores após a redefinição de senha.
+- Recuperação de senha por e-mail.
+- Link de recuperação de senha válido por 15 minutos.
+- Encerramento das sessões anteriores após a alteração da senha.
 - Proteção contra requisições CSRF.
 
-## 📂 Estrutura do projeto
+## Estrutura do projeto
+
+O projeto foi dividido em duas partes: backend e frontend,
+buscando manter uma organização que facilite a manutenção do código.
 
 ```text
 playlist-manager/
@@ -83,20 +91,19 @@ playlist-manager/
 └── README.md
 ```
 
-## 💻 Como executar o projeto
+## Como executar o projeto
 
 ### 1. Pré-requisitos
-
-Certifique-se de possuir as seguintes ferramentas:
 
 - Java 25
 - Git
 - Docker
 - Navegador web
 
-O projeto também pode ser executado utilizando o GitHub Codespaces.
+Também é possível executar o projeto pelo GitHub Codespaces.
 
-O Maven Wrapper já está disponível no projeto.
+Não é necessário instalar o Maven separadamente, pois o projeto
+já possui o Maven Wrapper.
 
 ### 2. Clonar o repositório
 
@@ -106,9 +113,10 @@ git clone https://github.com/Doug1Gogax/playlist-manager.git
 cd playlist-manager
 ```
 
-### 3. Configurar o Mailpit
+### 3. Iniciar o Mailpit
 
-O Mailpit é utilizado para simular o recebimento de e-mails de recuperação de senha durante o desenvolvimento.
+O Mailpit foi utilizado para simular o recebimento de e-mails
+na funcionalidade de recuperação de senha.
 
 ```bash
 docker run -d \
@@ -119,17 +127,17 @@ docker run -d \
   axllent/mailpit:latest
 ```
 
-Caso o container já exista, execute:
+Caso o container já tenha sido criado:
 
 ```bash
 docker start playlist-mailpit
 ```
 
-A interface do Mailpit estará disponível em:
+Para acessar os e-mails:
 
 http://localhost:8025
 
-### 4. Executar o backend
+### 4. Executar a aplicação
 
 ```bash
 cd backend
@@ -137,23 +145,22 @@ cd backend
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-### 5. Acessar a aplicação
-
-Abra o navegador e acesse:
+Após iniciar a aplicação, acesse:
 
 http://localhost:8080
 
-O frontend é disponibilizado pelo próprio Spring Boot, não sendo necessário iniciar um servidor frontend separado.
+Não é necessário iniciar o frontend separadamente.
 
-### 6. Executar no GitHub Codespaces
+### 5. Executar pelo GitHub Codespaces
 
-Antes de iniciar o Spring Boot, configure a URL utilizada nos links de recuperação de senha:
+Configure a URL para que os links de recuperação de senha
+funcionem corretamente:
 
 ```bash
 export APP_URL_BASE="https://${CODESPACE_NAME}-8080.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}"
 ```
 
-Execute o backend utilizando o perfil de desenvolvimento:
+Inicie o Mailpit conforme o passo 3 e execute a aplicação:
 
 ```bash
 cd /workspaces/playlist-manager/backend
@@ -161,35 +168,38 @@ cd /workspaces/playlist-manager/backend
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-Na aba Ports do Codespaces, acesse as seguintes portas:
+Na aba Ports, estarão disponíveis os seguintes serviços:
 
 | Porta | Serviço |
 |---|---|
 | 8080 | Playlist Manager |
 | 8025 | Mailpit |
 
-Mantenha as portas privadas. A porta SMTP 1025 não precisa ser encaminhada.
+Mantenha as portas privadas.
 
-## 🔐 Recuperação de senha
+## Recuperação de senha
 
-Para testar a recuperação de senha:
+Para testar essa funcionalidade:
 
 1. Acesse a tela de login.
-2. Clique em Esqueci minha senha.
-3. Informe o e-mail de um usuário cadastrado.
-4. Acesse a interface do Mailpit.
+2. Clique em "Esqueci minha senha".
+3. Informe o e-mail cadastrado.
+4. Acesse o Mailpit.
 5. Abra o e-mail de recuperação.
-6. Acesse o link recebido.
-7. Cadastre e confirme a nova senha.
-8. Realize o login com a nova senha.
+6. Clique no link recebido.
+7. Cadastre uma nova senha.
+8. Realize o login novamente.
 
-O Mailpit simula o recebimento de e-mails e não realiza entregas para caixas de e-mail reais.
+O envio de e-mails é simulado pelo Mailpit e funciona apenas
+no ambiente de desenvolvimento.
 
-A funcionalidade de recuperação está configurada exclusivamente para o ambiente de desenvolvimento.
+## Testes realizados
 
-## 🧪 Testes e qualidade de software
+Durante o desenvolvimento, realizei testes para verificar
+o funcionamento da aplicação, identificar possíveis erros
+e validar as regras de negócio.
 
-Para compilar, executar os testes automatizados e empacotar o projeto:
+### Executar os testes automatizados
 
 ```bash
 cd backend
@@ -197,7 +207,9 @@ cd backend
 ./mvnw clean verify
 ```
 
-Para verificar a sintaxe dos arquivos JavaScript, execute na raiz do projeto:
+### Verificar os arquivos JavaScript
+
+Na raiz do projeto, execute:
 
 ```bash
 for arquivo in frontend/js/*.js
@@ -206,63 +218,76 @@ do
 done
 ```
 
-A verificação do JavaScript requer o Node.js instalado.
+Para essa verificação, é necessário ter o Node.js instalado.
 
-### Resultados das validações
+### Resultados
 
-| Categoria | Resultado |
+| Validação | Resultado |
 |---|---|
 | Testes funcionais e segurança | 15/15 |
 | Testes de integração | 6/6 |
 | Testes E2E | 13/13 |
 | Testes de regressão | 23/23 |
-| Validação de sintaxe JavaScript | 4/4 |
+| Validação JavaScript | 4/4 |
 | Teste automatizado JUnit | 1/1 |
-| Build Maven | BUILD SUCCESS |
+| Build Maven | Sucesso |
 
 **Total: 62 verificações aprovadas.**
 
-Os resultados representam verificações acumuladas, incluindo cenários sobrepostos, testes manuais e automatizados.
+Esse total considera as verificações realizadas durante
+o desenvolvimento, incluindo testes manuais, automatizados
+e cenários testados novamente.
 
-O teste JUnit atual valida a inicialização do contexto do Spring Boot utilizando um banco H2 em memória, isolado do banco de desenvolvimento.
+O teste automatizado com JUnit verifica a inicialização
+da aplicação utilizando um banco de dados H2 em memória,
+sem alterar os dados do ambiente de desenvolvimento.
 
-## 📚 Conhecimentos aplicados
+## O que aprendi com o projeto
 
-Durante o desenvolvimento deste projeto, foram praticados os seguintes conceitos:
+Durante o desenvolvimento, pude praticar e melhorar
+meus conhecimentos nos seguintes assuntos:
 
 - Programação Orientada a Objetos.
-- Arquitetura em camadas.
-- Desenvolvimento de APIs REST.
-- Integração entre frontend e backend.
-- Persistência de dados.
-- Autenticação e autorização.
-- Segurança de aplicações web.
+- Organização de código.
+- Desenvolvimento de APIs.
+- Comunicação entre frontend e backend.
+- Banco de dados.
+- Autenticação e segurança.
 - Validação de regras de negócio.
-- Tratamento de exceções.
-- Testes funcionais e automatizados.
-- Versionamento com Git.
-- Gerenciamento de branches e Pull Requests.
+- Tratamento de erros.
+- Testes de software.
+- Versionamento com Git e GitHub.
 
-## 🔮 Próximas melhorias
+## Próximas melhorias
 
-- Documentação da API com Swagger.
-- Testes de API utilizando Postman.
-- Ampliação dos testes automatizados com JUnit.
-- Automação E2E.
-- Testes de performance.
-- Pipeline de integração contínua com GitHub Actions.
-- Integração com um serviço real de envio de e-mails.
-- Melhorias de segurança e preparação para produção.
-- Implantação da aplicação.
+Algumas melhorias que pretendo desenvolver futuramente:
 
-## 👨‍💻 Autor
+- Documentar a API com Swagger.
+- Realizar testes de API com Postman.
+- Aumentar a cobertura de testes com JUnit.
+- Automatizar os testes E2E.
+- Realizar testes de performance.
+- Configurar o GitHub Actions.
+- Integrar um serviço real de envio de e-mails.
+- Publicar a aplicação.
+
+## Referências e apoio
+
+- Livro Clean Code — Robert C. Martin.
+- Mentoria de testes de software — Júlio de Lima.
+- Ferramentas de Inteligência Artificial como apoio ao aprendizado.
+
+## Autor
 
 **Douglas Willian**
 
-Projeto desenvolvido para aprendizado, prática e evolução dos conhecimentos em desenvolvimento Full Stack e qualidade de software.
+Desenvolvedor Full Stack Júnior em formação, com conhecimentos
+em testes de software e interesse em desenvolvimento e qualidade
+de software.
 
 GitHub: https://github.com/Doug1Gogax
 
 ---
 
-Projeto educacional em constante evolução.
+Projeto desenvolvido como parte de um desafio técnico
+e em constante evolução.
