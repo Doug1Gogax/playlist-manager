@@ -1,4 +1,3 @@
-
 package com.playlist.playlist.manager.entity;
 
 import jakarta.persistence.*;
@@ -12,8 +11,7 @@ public class TokenRecuperacaoSenha {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "token_hash", nullable = false,
-            unique = true, length = 64)
+    @Column(name = "token_hash", nullable = false, unique = true, length = 64)
     private String tokenHash;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -32,14 +30,10 @@ public class TokenRecuperacaoSenha {
     @Column(name = "utilizado_em")
     private Instant utilizadoEm;
 
-    public TokenRecuperacaoSenha() {
-    }
+    public TokenRecuperacaoSenha() {}
 
     public TokenRecuperacaoSenha(
-            String tokenHash,
-            Usuario usuario,
-            Instant criadoEm,
-            Instant expiraEm) {
+            String tokenHash, Usuario usuario, Instant criadoEm, Instant expiraEm) {
 
         this.tokenHash = tokenHash;
         this.usuario = usuario;

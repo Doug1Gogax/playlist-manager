@@ -1,19 +1,16 @@
-
 package com.playlist.playlist.manager.service;
 
 import com.playlist.playlist.manager.dto.CadastroUsuarioDTO;
 import com.playlist.playlist.manager.dto.UsuarioResponseDTO;
 import com.playlist.playlist.manager.entity.Usuario;
 import com.playlist.playlist.manager.repository.UsuarioRepository;
-
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 
 @Service
 public class UsuarioService {
@@ -21,9 +18,7 @@ public class UsuarioService {
     private final UsuarioRepository repository;
     private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(
-            UsuarioRepository repository,
-            PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository repository, PasswordEncoder passwordEncoder) {
 
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
@@ -37,9 +32,7 @@ public class UsuarioService {
 
         if (repository.existsByEmailIgnoreCase(email)) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Já existe um usuário com esse e-mail"
-            );
+                    HttpStatus.CONFLICT, "Já existe um usuário com esse e-mail");
         }
 
         validarSenha(dto.senha());
@@ -49,9 +42,7 @@ public class UsuarioService {
         usuario.setNome(dto.nome().strip());
         usuario.setEmail(email);
 
-        usuario.setSenha(
-                passwordEncoder.encode(dto.senha())
-        );
+        usuario.setSenha(passwordEncoder.encode(dto.senha()));
 
         usuario.setAtivo(true);
 
@@ -64,13 +55,13 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public UsuarioResponseDTO buscarPorId(Long id) {
 
-        Usuario usuario = repository.findById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Usuário não encontrado"
-                        )
-                );
+        Usuario usuario =
+                repository
+                        .findById(id)
+                        .orElseThrow(
+                                () ->
+                                        new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Usuário não encontrado"));
 
         return converterParaDTO(usuario);
     }
@@ -79,14 +70,12 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public Usuario buscarEntidadePorEmail(String email) {
 
-        return repository.findByEmailIgnoreCase(
-                normalizarEmail(email)
-        ).orElseThrow(() ->
-                new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Usuário não encontrado"
-                )
-        );
+        return repository
+                .findByEmailIgnoreCase(normalizarEmail(email))
+                .orElseThrow(
+                        () ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND, "Usuário não encontrado"));
     }
 
     // Buscar dados públicos do usuário
@@ -101,8 +90,7 @@ public class UsuarioService {
     // Normalizar e-mail
     private String normalizarEmail(String email) {
 
-        return email.strip()
-                .toLowerCase(Locale.ROOT);
+        return email.strip().toLowerCase(Locale.ROOT);
     }
 
     // Validar tamanho da senha
@@ -110,26 +98,19 @@ public class UsuarioService {
 
         if (senha == null || senha.isBlank()) {
 
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "A senha é obrigatória"
-            );
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A senha é obrigatória");
         }
 
         if (senha.length() < 8) {
 
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "A senha deve ter pelo menos 8 caracteres"
-            );
+                    HttpStatus.BAD_REQUEST, "A senha deve ter pelo menos 8 caracteres");
         }
 
         if (senha.getBytes(StandardCharsets.UTF_8).length > 72) {
 
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "A senha deve possuir no máximo 72 bytes"
-            );
+                    HttpStatus.BAD_REQUEST, "A senha deve possuir no máximo 72 bytes");
         }
     }
 
@@ -137,10 +118,6 @@ public class UsuarioService {
     private UsuarioResponseDTO converterParaDTO(Usuario usuario) {
 
         return new UsuarioResponseDTO(
-                usuario.getId(),
-                usuario.getNome(),
-                usuario.getEmail(),
-                usuario.isAtivo()
-        );
+                usuario.getId(), usuario.getNome(), usuario.getEmail(), usuario.isAtivo());
     }
 }

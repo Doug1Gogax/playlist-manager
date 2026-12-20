@@ -1,16 +1,14 @@
 
-const API_URL = "/playlists";
+const API_URL = "/lists";
 const AUTH_URL = "/auth";
 
-/* Redirecionamento para autenticação */
+
 
 function redirecionarLogin() {
 
     window.location.replace("/login.html");
 
 }
-
-/* Tratamento de erros HTTP */
 
 async function tratarErro(resposta) {
 
@@ -43,7 +41,6 @@ async function tratarErro(resposta) {
 
     } catch {
 
-        // Mantém a mensagem padrão.
 
     }
 
@@ -61,7 +58,6 @@ async function tratarErro(resposta) {
 
 }
 
-/* Função central de comunicação HTTP */
 
 async function executarRequisicao(url, opcoes = {}) {
 
@@ -107,8 +103,6 @@ async function executarRequisicao(url, opcoes = {}) {
 
 }
 
-/* Obter token de proteção CSRF */
-
 export async function obterCsrf() {
 
     const csrf = await executarRequisicao(
@@ -143,7 +137,6 @@ export async function obterCsrf() {
 
 }
 
-/* Configuração das requisições */
 
 async function requisicao(url, opcoes = {}) {
 
@@ -177,8 +170,6 @@ async function requisicao(url, opcoes = {}) {
 
     ];
 
-    /* Operações que alteram dados precisam de CSRF */
-
     if (!metodosSeguros.includes(metodo)) {
 
         const csrf = await obterCsrf();
@@ -199,118 +190,99 @@ async function requisicao(url, opcoes = {}) {
 
 }
 
-/* =========================================
-   PLAYLISTS
-========================================= */
+function converterResposta(playlist) {
+    return {
+        nome: playlist.nome,
+        descricao: playlist["descrição"],
+        musicas: playlist["músicas"] || []
+    };
+}
 
-/* Listar playlists do usuário autenticado */
+function converterRequisicao(playlist) {
+    return {
+        nome: playlist.nome,
+        "descrição": playlist.descricao,
+        "músicas": playlist.musicas || []
+    };
+}
+
+/* Listar playlists */
 
 export async function listarPlaylists() {
-
-    return requisicao(API_URL, {
-
+    const listas = await requisicao(API_URL, {
         method: "GET"
-
     });
 
+    return listas.map(converterResposta);
 }
 
-/* Buscar playlist pelo identificador */
 
-export async function buscarPlaylist(id) {
 
-    return requisicao(
-
-        `${API_URL}/${encodeURIComponent(id)}`,
-
+export async function buscarPlaylist(nome) {
+    const playlist = await requisicao(
+        `${API_URL}/${encodeURIComponent(nome)}`,
         {
-
             method: "GET"
-
         }
-
     );
 
+    return converterResposta(playlist);
 }
-
-/* Criar playlist */
 
 export async function criarPlaylist(playlist) {
-
-    return requisicao(API_URL, {
-
+    const resultado = await requisicao(API_URL, {
         method: "POST",
-
-        body: JSON.stringify(playlist)
-
+        body: JSON.stringify(
+            converterRequisicao(playlist)
+        )
     });
 
+    return converterResposta(resultado);
 }
 
-/* Atualizar playlist */
+/* Atualizar playlist pelo nome */
 
-export async function atualizarPlaylist(id, playlist) {
-
-    return requisicao(
-
-        `${API_URL}/${encodeURIComponent(id)}`,
-
+export async function atualizarPlaylist(
+    nomeOriginal,
+    playlist
+) {
+    const resultado = await requisicao(
+        `${API_URL}/${encodeURIComponent(nomeOriginal)}`,
         {
-
             method: "PUT",
-
-            body: JSON.stringify(playlist)
-
+            body: JSON.stringify(
+                converterRequisicao(playlist)
+            )
         }
-
     );
 
+    return converterResposta(resultado);
 }
 
-/* Excluir playlist */
 
-export async function excluirPlaylist(id) {
-
+export async function excluirPlaylist(nome) {
     return requisicao(
-
-        `${API_URL}/${encodeURIComponent(id)}`,
-
+        `${API_URL}/${encodeURIComponent(nome)}`,
         {
-
             method: "DELETE"
-
         }
-
     );
-
 }
-
-/* =========================================
-   AUTENTICAÇÃO E USUÁRIO
-========================================= */
 
 /* Consultar usuário autenticado */
 
 export async function consultarUsuario() {
-
     return requisicao(`${AUTH_URL}/me`, {
-
         method: "GET"
-
     });
-
 }
 
 /* Encerrar sessão do usuário */
 
 export async function encerrarSessao() {
-
     await requisicao(`${AUTH_URL}/logout`, {
-
         method: "POST"
-
     });
 
     redirecionarLogin();
-
 }

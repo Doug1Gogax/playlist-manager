@@ -1,4 +1,3 @@
-
 package com.playlist.playlist.manager.entity;
 
 import jakarta.persistence.Embeddable;
@@ -13,12 +12,10 @@ public class Music {
     private String genero;
 
     // Construtor vazio
-    public Music() {
-    }
+    public Music() {}
 
     // Construtor com parâmetros
-    public Music(String titulo, String artista,
-                 String album, String ano, String genero) {
+    public Music(String titulo, String artista, String album, String ano, String genero) {
         this.titulo = titulo;
         this.artista = artista;
         this.album = album;

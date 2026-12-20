@@ -1,0 +1,599 @@
+{
+  "info": {
+    "name": "Playlist Manager API",
+    "description": "Execute na ordem apresentada, com cookies habilitados e ambiente selecionado. A primeira requisição gera um novo e-mail fictício. Use servidor local ou agente Postman no Codespaces.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Autenticação",
+      "item": [
+        {
+          "name": "01 - Obter CSRF",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/csrf"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set(\"email\", \"avaliador-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const dados = pm.response.json(); pm.environment.set(\"csrfToken\", dados.token); pm.environment.set(\"csrfHeader\", dados.headerName); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - Cadastrar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/cadastro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Avaliador\",\n  \"email\": \"{{email}}\",\n  \"senha\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 - Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"senha\": \"{{senha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 - Renovar CSRF",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/csrf"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const dados = pm.response.json(); pm.environment.set(\"csrfToken\", dados.token); pm.environment.set(\"csrfHeader\", dados.headerName); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 - Consultar usuário",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Contrato do desafio",
+      "item": [
+        {
+          "name": "01 - Criar playlist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/lists",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Rock Nacional\",\n  \"descrição\": \"Playlist de demonstração\",\n  \"músicas\": [\n    {\n      \"titulo\": \"Musica de exemplo\",\n      \"artista\": \"Artista de exemplo\",\n      \"album\": \"Album de exemplo\",\n      \"ano\": \"2003\",\n      \"genero\": \"Rock\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Location presente\", () => pm.expect(pm.response.headers.get(\"Location\")).to.be.a(\"string\").and.not.empty);",
+                  "pm.test(\"Campos do contrato\", () => { const d = pm.response.json(); pm.expect(d.nome).to.eql(\"Rock Nacional\"); pm.expect(d).to.have.property(\"descrição\"); pm.expect(d[\"músicas\"]).to.be.an(\"array\").with.lengthOf(1); });",
+                  "pm.test(\"Conteúdo da playlist\", () => { const esperado = JSON.parse(pm.request.body.raw); pm.expect(pm.response.json()).to.deep.equal(esperado);});",
+                  "pm.test(\"Location referencia a playlist\", () => { const location = pm.response.headers.get(\"Location\"); pm.expect(decodeURIComponent(location)).to.match(/\\/lists\\/Rock Nacional$/);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - Listar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lists"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Playlist cadastrada na listagem\", () => { const dados = pm.response.json(); pm.expect(dados).to.be.an(\"array\"); pm.expect(dados.some(p => p.nome === \"Rock Nacional\")).to.be.true;});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 - Buscar por nome",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lists/Rock%20Nacional"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Playlist consultada corretamente\", () => { const dados = pm.response.json(); pm.expect(dados.nome).to.eql(\"Rock Nacional\"); pm.expect(dados[\"descrição\"]).to.eql(\"Playlist de demonstração\"); pm.expect(dados[\"músicas\"]).to.have.lengthOf(1);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 - Atualizar descrição",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lists/Rock%20Nacional",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Rock Nacional\",\n  \"descrição\": \"Playlist atualizada\",\n  \"músicas\": [\n    {\n      \"titulo\": \"Musica de exemplo\",\n      \"artista\": \"Artista de exemplo\",\n      \"album\": \"Album de exemplo\",\n      \"ano\": \"2003\",\n      \"genero\": \"Rock\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Dados atualizados corretamente\", () => { const esperado = JSON.parse(pm.request.body.raw); pm.expect(pm.response.json()).to.deep.equal(esperado);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 - Renomear playlist",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lists/Rock%20Nacional",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Música Brasileira\",\n  \"descrição\": \"Playlist atualizada\",\n  \"músicas\": [\n    {\n      \"titulo\": \"Musica de exemplo\",\n      \"artista\": \"Artista de exemplo\",\n      \"album\": \"Album de exemplo\",\n      \"ano\": \"2003\",\n      \"genero\": \"Rock\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Dados atualizados corretamente\", () => { const esperado = JSON.parse(pm.request.body.raw); pm.expect(pm.response.json()).to.deep.equal(esperado);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 - Consultar playlist renomeada",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lists/M%C3%BAsica%20Brasileira"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Dados persistidos após atualização\", () => { const esperado = {\"nome\": \"Música Brasileira\", \"descrição\": \"Playlist atualizada\", \"músicas\": [{\"titulo\": \"Musica de exemplo\", \"artista\": \"Artista de exemplo\", \"album\": \"Album de exemplo\", \"ano\": \"2003\", \"genero\": \"Rock\"}]}; pm.expect(pm.response.json()).to.deep.equal(esperado);});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 - Consultar nome antigo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lists/Rock%20Nacional"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 - Excluir playlist renomeada",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/lists/M%C3%BAsica%20Brasileira"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Validações",
+      "item": [
+        {
+          "name": "01 - Nome inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/lists",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": null,\n  \"descrição\": \"Exemplo\",\n  \"músicas\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - Buscar inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lists/M%C3%BAsica%20Brasileira"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 - Excluir inexistente",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/lists/M%C3%BAsica%20Brasileira"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Encerrar sessão",
+      "item": [
+        {
+          "name": "01 - Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "{{csrfHeader}}",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });",
+                  "pm.environment.unset(\"csrfToken\"); pm.environment.unset(\"csrfHeader\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - Verificar sessão encerrada",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lists"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "noauth"
+  }
+}

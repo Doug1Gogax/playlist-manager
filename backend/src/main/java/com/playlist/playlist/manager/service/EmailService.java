@@ -1,4 +1,3 @@
-
 package com.playlist.playlist.manager.service;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -17,34 +16,25 @@ public class EmailService {
 
     public EmailService(
             JavaMailSender mailSender,
-
-            @Value("${app.recuperacao-senha.remetente}")
-            String remetente,
-
-            @Value("${app.recuperacao-senha.validade-minutos:15}")
-            int validadeMinutos) {
+            @Value("${app.recuperacao-senha.remetente}") String remetente,
+            @Value("${app.recuperacao-senha.validade-minutos:15}") int validadeMinutos) {
 
         this.mailSender = mailSender;
         this.remetente = remetente;
         this.validadeMinutos = validadeMinutos;
     }
 
-    public void enviarEmailRecuperacao(
-            String destinatario,
-            String nome,
-            String linkRecuperacao) {
+    public void enviarEmailRecuperacao(String destinatario, String nome, String linkRecuperacao) {
 
-        SimpleMailMessage mensagem =
-                new SimpleMailMessage();
+        SimpleMailMessage mensagem = new SimpleMailMessage();
 
         mensagem.setFrom(remetente);
         mensagem.setTo(destinatario);
 
-        mensagem.setSubject(
-                "Playlist Manager - Recuperação de senha"
-        );
+        mensagem.setSubject("Playlist Manager - Recuperação de senha");
 
-        mensagem.setText("""
+        mensagem.setText(
+                """
                 Olá, %s!
 
                 Recebemos uma solicitação de recuperação
@@ -62,11 +52,8 @@ public class EmailService {
 
                 Atenciosamente,
                 Equipe Playlist Manager
-                """.formatted(
-                    nome,
-                    linkRecuperacao,
-                    validadeMinutos
-                ));
+                """
+                        .formatted(nome, linkRecuperacao, validadeMinutos));
 
         mailSender.send(mensagem);
     }
