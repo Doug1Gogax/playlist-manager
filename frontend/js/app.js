@@ -558,19 +558,19 @@ function criarCardPlaylist(playlist) {
     const btnVisualizar = criarBotao(
         "Visualizar",
         "btn-secondary",
-        () => visualizarPlaylist(playlist.id)
+        () => visualizarPlaylist(playlist.nome)
     );
 
     const btnEditar = criarBotao(
         "Editar",
         "btn-primary",
-        () => editarPlaylist(playlist.id)
+        () => editarPlaylist(playlist.nome)
     );
 
     const btnExcluir = criarBotao(
         "Excluir",
         "btn-danger",
-        () => removerPlaylist(playlist.id)
+        () => removerPlaylist(playlist.nome)
     );
 
     acoes.append(
@@ -761,7 +761,7 @@ async function salvarPlaylist(evento) {
 
     }
 
-    const id = elementos.playlistId.value;
+    const nomeOriginal = elementos.playlistId.value;
 
     const playlist = {
 
@@ -805,9 +805,9 @@ async function salvarPlaylist(evento) {
 
     try {
 
-        if (id) {
+        if (nomeOriginal) {
 
-            await atualizarPlaylist(id, playlist);
+            await atualizarPlaylist(nomeOriginal, playlist);
 
             exibirMensagem(
                 "Playlist atualizada com sucesso!"
@@ -845,17 +845,17 @@ async function salvarPlaylist(evento) {
 
 
 
-async function editarPlaylist(id) {
+async function editarPlaylist(nome) {
 
     try {
 
-        const playlist = await buscarPlaylist(id);
+        const playlist = await buscarPlaylist(nome);
 
         elementos.formPlaylist.reset();
 
         elementos.listaMusicas.replaceChildren();
 
-        elementos.playlistId.value = playlist.id;
+        elementos.playlistId.value = playlist.nome;
 
         elementos.nomePlaylist.value = playlist.nome;
 
@@ -885,11 +885,11 @@ async function editarPlaylist(id) {
 
 
 
-async function visualizarPlaylist(id) {
+async function visualizarPlaylist(nome) {
 
     try {
 
-        const playlist = await buscarPlaylist(id);
+        const playlist = await buscarPlaylist(nome);
 
         elementos.nomeDetalhes.textContent =
             playlist.nome;
@@ -962,13 +962,9 @@ async function visualizarPlaylist(id) {
 
 
 
-async function removerPlaylist(id) {
+async function removerPlaylist(nome) {
 
-    const playlist = playlists.find(
-        item => item.id === id
-    );
 
-    const nome = playlist?.nome || "esta playlist";
 
     const confirmado = confirm(
         `Deseja realmente excluir "${nome}"?`
@@ -982,7 +978,7 @@ async function removerPlaylist(id) {
 
     try {
 
-        await excluirPlaylist(id);
+        await excluirPlaylist(nome);
 
         exibirMensagem(
             "Playlist excluída com sucesso!"

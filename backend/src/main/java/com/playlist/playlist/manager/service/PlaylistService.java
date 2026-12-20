@@ -38,9 +38,6 @@ public class PlaylistService {
     public PlaylistResponseDTO criar(
             PlaylistRequestDTO dto,
             String email) {
-
-
-
         Usuario usuario = buscarUsuario(email);
 
         String nomeNormalizado =
@@ -196,9 +193,23 @@ private Playlist buscarEntidadePorNome(
                     )
             );
 }
+@Transactional
+public PlaylistResponseDTO atualizarPorNome(
+        String nome,
+        PlaylistRequestDTO dto,
+        String email) {
 
+    Usuario usuario = buscarUsuario(email);
 
-    private Usuario buscarUsuario(String email) {
+    Playlist playlist = buscarEntidadePorNome(
+            nome,
+            usuario.getId()
+    );
+
+    return atualizar(playlist.getId(), dto, email);
+}
+
+private Usuario buscarUsuario(String email) {
 
         Usuario usuario =
                 usuarioService.buscarEntidadePorEmail(email);

@@ -75,6 +75,24 @@ public class ListaController {
         );
     }
 
+
+    @PutMapping("/{listName}")
+        public ResponseEntity<ListaResponseDTO> atualizar(
+        @PathVariable("listName") String listName,
+        @Valid @RequestBody ListaRequestDTO dto,
+        Authentication authentication) {
+
+    PlaylistResponseDTO playlist = service.atualizarPorNome(
+            listName,
+            dto.converterParaPlaylist(),
+            authentication.getName()
+    );
+
+    return ResponseEntity.ok(
+            ListaResponseDTO.converter(playlist)
+    );
+}
+
     @DeleteMapping("/{listName}")
     public ResponseEntity<Void> excluir(
             @PathVariable("listName") String listName,

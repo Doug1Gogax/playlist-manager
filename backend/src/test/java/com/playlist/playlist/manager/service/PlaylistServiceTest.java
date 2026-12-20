@@ -24,325 +24,398 @@ import java.util.Optional;
 import java.util.NoSuchElementException;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class PlaylistServiceTest {
 
-    @Mock
-    private PlaylistRepository repository;
-
-    @Mock
-    private UsuarioService usuarioService;
-
-    @InjectMocks
-    private PlaylistService service;
-
-    private Usuario usuario;
-    private Playlist playlist;
-
-    private static final String EMAIL = "usuario@example.com";
-
-    @BeforeEach
-    void configurar() {
-
-        usuario = new Usuario();
-        usuario.setId(1L);
-        usuario.setNome("Usuario Teste");
-        usuario.setEmail(EMAIL);
-        usuario.setAtivo(true);
-
-        playlist = new Playlist(
-                "Rock",
-                "Playlist de rock"
-        );
-
-        playlist.setId(1L);
-        playlist.setUsuario(usuario);
-
-        when(usuarioService.buscarEntidadePorEmail(EMAIL))
-                .thenReturn(usuario);
-    }
-
-    @Test
-    @DisplayName("Deve criar uma playlist com sucesso")
-    void deveCriarPlaylist() {
-
-        MusicDTO musica = new MusicDTO(
-                "Numb",
-                "Linkin Park",
-                "Meteora",
-                "2003",
-                "Rock"
-        );
-
-        PlaylistRequestDTO dto = new PlaylistRequestDTO(
-                "Rock",
-                "Playlist de rock",
-                List.of(musica)
-        );
-
-        when(repository.existsByNomeNormalizadoAndUsuario_Id(
-                "rock", 1L
-        )).thenReturn(false);
-
-        when(repository.save(any(Playlist.class)))
-                .thenAnswer(invocacao -> {
-
-                    Playlist entidade = invocacao.getArgument(0);
-                    entidade.setId(1L);
-
-                    return entidade;
-                });
-
-        PlaylistResponseDTO resultado =
-                service.criar(dto, EMAIL);
-
-        assertNotNull(resultado);
-        assertEquals(1L, resultado.id());
-        assertEquals("Rock", resultado.nome());
-        assertEquals("Playlist de rock", resultado.descricao());
-        assertEquals(List.of(musica), resultado.musicas());
-
-        verify(repository).save(argThat(entidade ->
-                entidade.getUsuario().equals(usuario)
-                        && entidade.getNomeNormalizado().equals("rock")
-        ));
-    }
-
-    @Test
-    @DisplayName("Não deve permitir playlists duplicadas")
-    void naoDeveCriarPlaylistDuplicada() {
-
-        PlaylistRequestDTO dto = new PlaylistRequestDTO(
-                "ROCK",
-                "Playlist duplicada",
-                List.of()
-        );
-
-        when(repository.existsByNomeNormalizadoAndUsuario_Id(
-                "rock", 1L
-        )).thenReturn(true);
-
-        IllegalArgumentException erro = assertThrows(
-                IllegalArgumentException.class,
-                () -> service.criar(dto, EMAIL)
-        );
-
-        assertEquals(
-                "Já existe uma playlist com esse nome",
-                erro.getMessage()
-        );
+        @Mock
+        private PlaylistRepository repository;
 
-        verify(repository, never()).save(any(Playlist.class));
-    }
+        @Mock
+        private UsuarioService usuarioService;
 
-    @Test
-    @DisplayName("Não deve criar playlist com nome vazio")
-    void naoDeveCriarPlaylistComNomeVazio() {
+        @InjectMocks
+        private PlaylistService service;
 
-        PlaylistRequestDTO dto = new PlaylistRequestDTO(
-                "   ",
-                "Descrição",
-                List.of()
-        );
+        private Usuario usuario;
+        private Playlist playlist;
 
-        ResponseStatusException erro = assertThrows(
-                ResponseStatusException.class,
-                () -> service.criar(dto, EMAIL)
-        );
+        private static final String EMAIL = "usuario@example.com";
 
-        assertEquals(
-                HttpStatus.BAD_REQUEST,
-                erro.getStatusCode()
-        );
+        @BeforeEach
+        void configurar() {
 
-        verifyNoInteractions(repository);
-    }
+                usuario = new Usuario();
+                usuario.setId(1L);
+                usuario.setNome("Usuario Teste");
+                usuario.setEmail(EMAIL);
+                usuario.setAtivo(true);
 
-    @Test
-    @DisplayName("Não deve criar playlist com nome nulo")
-    void naoDeveCriarPlaylistComNomeNulo() {
+                playlist = new Playlist(
+                                "Rock",
+                                "Playlist de rock");
 
-        PlaylistRequestDTO dto = new PlaylistRequestDTO(
-                null,
-                "Descrição",
-                List.of()
-        );
+                playlist.setId(1L);
+                playlist.setUsuario(usuario);
 
-        ResponseStatusException erro = assertThrows(
-                ResponseStatusException.class,
-                () -> service.criar(dto, EMAIL)
-        );
+                when(usuarioService.buscarEntidadePorEmail(EMAIL))
+                                .thenReturn(usuario);
+        }
 
-        assertEquals(
-                HttpStatus.BAD_REQUEST,
-                erro.getStatusCode()
-        );
+        @Test
+        @DisplayName("Deve criar uma playlist com sucesso")
+        void deveCriarPlaylist() {
 
-        verifyNoInteractions(repository);
-    }
+                MusicDTO musica = new MusicDTO(
+                                "Numb",
+                                "Linkin Park",
+                                "Meteora",
+                                "2003",
+                                "Rock");
 
-    @Test
-    @DisplayName("Deve listar playlists do usuário")
-    void deveListarPlaylists() {
+                PlaylistRequestDTO dto = new PlaylistRequestDTO(
+                                "Rock",
+                                "Playlist de rock",
+                                List.of(musica));
 
-        when(repository.findAllByUsuario_Id(1L))
-                .thenReturn(List.of(playlist));
+                when(repository.existsByNomeNormalizadoAndUsuario_Id(
+                                "rock", 1L)).thenReturn(false);
 
-        List<PlaylistResponseDTO> resultado =
-                service.listarTodas(EMAIL);
+                when(repository.save(any(Playlist.class)))
+                                .thenAnswer(invocacao -> {
 
-        assertEquals(1, resultado.size());
-        assertEquals("Rock", resultado.getFirst().nome());
+                                        Playlist entidade = invocacao.getArgument(0);
+                                        entidade.setId(1L);
 
-        verify(repository).findAllByUsuario_Id(1L);
-    }
+                                        return entidade;
+                                });
 
-    @Test
-    @DisplayName("Deve retornar lista vazia")
-    void deveRetornarListaVazia() {
+                PlaylistResponseDTO resultado = service.criar(dto, EMAIL);
 
-        when(repository.findAllByUsuario_Id(1L))
-                .thenReturn(List.of());
+                assertNotNull(resultado);
+                assertEquals(1L, resultado.id());
+                assertEquals("Rock", resultado.nome());
+                assertEquals("Playlist de rock", resultado.descricao());
+                assertEquals(List.of(musica), resultado.musicas());
 
-        List<PlaylistResponseDTO> resultado =
-                service.listarTodas(EMAIL);
+                verify(repository).save(argThat(entidade -> entidade.getUsuario().equals(usuario)
+                                && entidade.getNomeNormalizado().equals("rock")));
+        }
 
-        assertTrue(resultado.isEmpty());
-    }
+        @Test
+        @DisplayName("Não deve permitir playlists duplicadas")
+        void naoDeveCriarPlaylistDuplicada() {
 
-    @Test
-    @DisplayName("Deve buscar playlist pelo ID")
-    void deveBuscarPlaylistPorId() {
+                PlaylistRequestDTO dto = new PlaylistRequestDTO(
+                                "ROCK",
+                                "Playlist duplicada",
+                                List.of());
 
-        when(repository.findByIdAndUsuario_Id(1L, 1L))
-                .thenReturn(Optional.of(playlist));
+                when(repository.existsByNomeNormalizadoAndUsuario_Id(
+                                "rock", 1L)).thenReturn(true);
 
-        PlaylistResponseDTO resultado =
-                service.buscarPorId(1L, EMAIL);
+                IllegalArgumentException erro = assertThrows(
+                                IllegalArgumentException.class,
+                                () -> service.criar(dto, EMAIL));
 
-        assertEquals(1L, resultado.id());
-        assertEquals("Rock", resultado.nome());
-    }
+                assertEquals(
+                                "Já existe uma playlist com esse nome",
+                                erro.getMessage());
 
-    @Test
-    @DisplayName("Deve buscar playlist pelo nome normalizado")
-    void deveBuscarPlaylistPorNome() {
+                verify(repository, never()).save(any(Playlist.class));
+        }
 
-        when(repository.findByNomeNormalizadoAndUsuario_Id(
-                "rock", 1L
-        )).thenReturn(Optional.of(playlist));
+        @Test
+        @DisplayName("Não deve criar playlist com nome vazio")
+        void naoDeveCriarPlaylistComNomeVazio() {
 
-        PlaylistResponseDTO resultado =
-                service.buscarPorNome(" ROCK ", EMAIL);
+                PlaylistRequestDTO dto = new PlaylistRequestDTO(
+                                "   ",
+                                "Descrição",
+                                List.of());
 
-        assertEquals("Rock", resultado.nome());
+                ResponseStatusException erro = assertThrows(
+                                ResponseStatusException.class,
+                                () -> service.criar(dto, EMAIL));
 
-        verify(repository)
-                .findByNomeNormalizadoAndUsuario_Id("rock", 1L);
-    }
+                assertEquals(
+                                HttpStatus.BAD_REQUEST,
+                                erro.getStatusCode());
 
-    @Test
-    @DisplayName("Deve lançar exceção para playlist inexistente")
-    void deveRejeitarPlaylistInexistente() {
+                verifyNoInteractions(repository);
+        }
 
-        when(repository.findByNomeNormalizadoAndUsuario_Id(
-                "jazz", 1L
-        )).thenReturn(Optional.empty());
+        @Test
+        @DisplayName("Não deve criar playlist com nome nulo")
+        void naoDeveCriarPlaylistComNomeNulo() {
 
-        assertThrows(
-                NoSuchElementException.class,
-                () -> service.buscarPorNome("Jazz", EMAIL)
-        );
-    }
+                PlaylistRequestDTO dto = new PlaylistRequestDTO(
+                                null,
+                                "Descrição",
+                                List.of());
 
-    @Test
-    @DisplayName("Deve atualizar uma playlist")
-    void deveAtualizarPlaylist() {
+                ResponseStatusException erro = assertThrows(
+                                ResponseStatusException.class,
+                                () -> service.criar(dto, EMAIL));
 
-        PlaylistRequestDTO dto = new PlaylistRequestDTO(
-                "Jazz",
-                "Nova descrição",
-                List.of()
-        );
+                assertEquals(
+                                HttpStatus.BAD_REQUEST,
+                                erro.getStatusCode());
 
-        when(repository.findByIdAndUsuario_Id(1L, 1L))
-                .thenReturn(Optional.of(playlist));
+                verifyNoInteractions(repository);
+        }
 
-        when(repository.existsByNomeNormalizadoAndUsuario_IdAndIdNot(
-                "jazz", 1L, 1L
-        )).thenReturn(false);
+        @Test
+        @DisplayName("Deve listar playlists do usuário")
+        void deveListarPlaylists() {
 
-        when(repository.save(any(Playlist.class)))
-                .thenAnswer(invocacao -> invocacao.getArgument(0));
+                when(repository.findAllByUsuario_Id(1L))
+                                .thenReturn(List.of(playlist));
 
-        PlaylistResponseDTO resultado =
-                service.atualizar(1L, dto, EMAIL);
+                List<PlaylistResponseDTO> resultado = service.listarTodas(EMAIL);
 
-        assertEquals("Jazz", resultado.nome());
-        assertEquals("Nova descrição", resultado.descricao());
+                assertEquals(1, resultado.size());
+                assertEquals("Rock", resultado.getFirst().nome());
 
-        verify(repository).save(playlist);
-    }
+                verify(repository).findAllByUsuario_Id(1L);
+        }
 
-    @Test
-    @DisplayName("Deve excluir playlist pelo ID")
-    void deveExcluirPlaylistPorId() {
+        @Test
+        @DisplayName("Deve retornar lista vazia")
+        void deveRetornarListaVazia() {
 
-        when(repository.findByIdAndUsuario_Id(1L, 1L))
-                .thenReturn(Optional.of(playlist));
+                when(repository.findAllByUsuario_Id(1L))
+                                .thenReturn(List.of());
 
-        service.excluir(1L, EMAIL);
+                List<PlaylistResponseDTO> resultado = service.listarTodas(EMAIL);
 
-        verify(repository).delete(playlist);
-    }
+                assertTrue(resultado.isEmpty());
+        }
 
-    @Test
-    @DisplayName("Deve excluir playlist pelo nome")
-    void deveExcluirPlaylistPorNome() {
+        @Test
+        @DisplayName("Deve buscar playlist pelo ID")
+        void deveBuscarPlaylistPorId() {
 
-        when(repository.findByNomeNormalizadoAndUsuario_Id(
-                "rock", 1L
-        )).thenReturn(Optional.of(playlist));
+                when(repository.findByIdAndUsuario_Id(1L, 1L))
+                                .thenReturn(Optional.of(playlist));
 
-        service.excluirPorNome("Rock", EMAIL);
+                PlaylistResponseDTO resultado = service.buscarPorId(1L, EMAIL);
 
-        verify(repository).delete(playlist);
-    }
+                assertEquals(1L, resultado.id());
+                assertEquals("Rock", resultado.nome());
+        }
 
-    @Test
-    @DisplayName("Não deve excluir playlist inexistente")
-    void naoDeveExcluirPlaylistInexistente() {
+        @Test
+        @DisplayName("Deve buscar playlist pelo nome normalizado")
+        void deveBuscarPlaylistPorNome() {
 
-        when(repository.findByNomeNormalizadoAndUsuario_Id(
-                "jazz", 1L
-        )).thenReturn(Optional.empty());
+                when(repository.findByNomeNormalizadoAndUsuario_Id(
+                                "rock", 1L)).thenReturn(Optional.of(playlist));
 
-        assertThrows(
-                NoSuchElementException.class,
-                () -> service.excluirPorNome("Jazz", EMAIL)
-        );
+                PlaylistResponseDTO resultado = service.buscarPorNome(" ROCK ", EMAIL);
 
-        verify(repository, never()).delete(any(Playlist.class));
-    }
+                assertEquals("Rock", resultado.nome());
 
-    @Test
-    @DisplayName("Não deve permitir operações de usuário inativo")
-    void naoDevePermitirUsuarioInativo() {
+                verify(repository)
+                                .findByNomeNormalizadoAndUsuario_Id("rock", 1L);
+        }
 
-        usuario.setAtivo(false);
+        @Test
+        @DisplayName("Deve lançar exceção para playlist inexistente")
+        void deveRejeitarPlaylistInexistente() {
 
-        ResponseStatusException erro = assertThrows(
-                ResponseStatusException.class,
-                () -> service.listarTodas(EMAIL)
-        );
+                when(repository.findByNomeNormalizadoAndUsuario_Id(
+                                "jazz", 1L)).thenReturn(Optional.empty());
 
-        assertEquals(
-                HttpStatus.FORBIDDEN,
-                erro.getStatusCode()
-        );
+                assertThrows(
+                                NoSuchElementException.class,
+                                () -> service.buscarPorNome("Jazz", EMAIL));
+        }
 
-        verifyNoInteractions(repository);
-    }
+        @Test
+        @DisplayName("Deve atualizar uma playlist")
+        void deveAtualizarPlaylist() {
+
+                PlaylistRequestDTO dto = new PlaylistRequestDTO(
+                                "Jazz",
+                                "Nova descrição",
+                                List.of());
+
+                when(repository.findByIdAndUsuario_Id(1L, 1L))
+                                .thenReturn(Optional.of(playlist));
+
+                when(repository.existsByNomeNormalizadoAndUsuario_IdAndIdNot(
+                                "jazz", 1L, 1L)).thenReturn(false);
+
+                when(repository.save(any(Playlist.class)))
+                                .thenAnswer(invocacao -> invocacao.getArgument(0));
+
+                PlaylistResponseDTO resultado = service.atualizar(1L, dto, EMAIL);
+
+                assertEquals("Jazz", resultado.nome());
+                assertEquals("Nova descrição", resultado.descricao());
+
+                verify(repository).save(playlist);
+        }
+
+        @Test
+        @DisplayName("Deve excluir playlist pelo ID")
+        void deveExcluirPlaylistPorId() {
+
+                when(repository.findByIdAndUsuario_Id(1L, 1L))
+                                .thenReturn(Optional.of(playlist));
+
+                service.excluir(1L, EMAIL);
+
+                verify(repository).delete(playlist);
+        }
+
+        @Test
+        @DisplayName("Deve excluir playlist pelo nome")
+        void deveExcluirPlaylistPorNome() {
+
+                when(repository.findByNomeNormalizadoAndUsuario_Id(
+                                "rock", 1L)).thenReturn(Optional.of(playlist));
+
+                service.excluirPorNome("Rock", EMAIL);
+
+                verify(repository).delete(playlist);
+        }
+
+        @Test
+        @DisplayName("Não deve excluir playlist inexistente")
+        void naoDeveExcluirPlaylistInexistente() {
+
+                when(repository.findByNomeNormalizadoAndUsuario_Id(
+                                "jazz", 1L)).thenReturn(Optional.empty());
+
+                assertThrows(
+                                NoSuchElementException.class,
+                                () -> service.excluirPorNome("Jazz", EMAIL));
+
+                verify(repository, never()).delete(any(Playlist.class));
+        }
+
+        @Test
+        @DisplayName("Não deve permitir operações de usuário inativo")
+        void naoDevePermitirUsuarioInativo() {
+
+                usuario.setAtivo(false);
+
+                ResponseStatusException erro = assertThrows(
+                                ResponseStatusException.class,
+                                () -> service.listarTodas(EMAIL));
+
+                assertEquals(
+                                HttpStatus.FORBIDDEN,
+                                erro.getStatusCode());
+
+                verifyNoInteractions(repository);
+        }
+
+        @Test
+        @DisplayName("Deve atualizar uma playlist pelo nome")
+        void deveAtualizarPlaylistPorNome() {
+
+                PlaylistRequestDTO dto = new PlaylistRequestDTO(
+                                "Jazz",
+                                "Nova descrição",
+                                List.of());
+
+                when(repository.findByNomeNormalizadoAndUsuario_Id(
+                                "rock", 1L)).thenReturn(Optional.of(playlist));
+
+                when(repository.findByIdAndUsuario_Id(1L, 1L))
+                                .thenReturn(Optional.of(playlist));
+
+                when(repository.existsByNomeNormalizadoAndUsuario_IdAndIdNot(
+                                "jazz", 1L, 1L)).thenReturn(false);
+
+                when(repository.save(any(Playlist.class)))
+                                .thenAnswer(invocacao -> invocacao.getArgument(0));
+
+                PlaylistResponseDTO resultado = service.atualizarPorNome("Rock", dto, EMAIL);
+
+                assertEquals("Jazz", resultado.nome());
+                assertEquals("Nova descrição", resultado.descricao());
+
+                verify(repository).save(playlist);
+        }
+
+        @Test
+        @DisplayName("Não deve atualizar playlist inexistente")
+        void naoDeveAtualizarPlaylistInexistentePorNome() {
+
+                PlaylistRequestDTO dto = new PlaylistRequestDTO(
+                                "Jazz",
+                                "Descrição",
+                                List.of());
+
+                when(repository.findByNomeNormalizadoAndUsuario_Id(
+                                "inexistente", 1L)).thenReturn(Optional.empty());
+
+                assertThrows(
+                                NoSuchElementException.class,
+                                () -> service.atualizarPorNome(
+                                                "Inexistente", dto, EMAIL));
+
+                verify(repository, never()).save(any(Playlist.class));
+        }
+
+        @Test
+        @DisplayName("Não deve atualizar para um nome duplicado")
+        void naoDeveAtualizarParaNomeDuplicado() {
+
+                PlaylistRequestDTO dto = new PlaylistRequestDTO(
+                                "Jazz",
+                                "Descrição",
+                                List.of());
+
+                when(repository.findByNomeNormalizadoAndUsuario_Id(
+                                "rock", 1L)).thenReturn(Optional.of(playlist));
+
+                when(repository.findByIdAndUsuario_Id(1L, 1L))
+                                .thenReturn(Optional.of(playlist));
+
+                when(repository.existsByNomeNormalizadoAndUsuario_IdAndIdNot(
+                                "jazz", 1L, 1L)).thenReturn(true);
+
+                assertThrows(
+                                IllegalArgumentException.class,
+                                () -> service.atualizarPorNome(
+                                                "Rock", dto, EMAIL));
+
+                verify(repository, never()).save(any(Playlist.class));
+        }
+
+        @Test
+        @DisplayName("Não deve atualizar playlist com nome vazio")
+        void naoDeveAtualizarPlaylistComNomeVazio() {
+
+                PlaylistRequestDTO dto = new PlaylistRequestDTO(
+                                "   ",
+                                "Descrição",
+                                List.of());
+
+                when(repository.findByNomeNormalizadoAndUsuario_Id(
+                                "rock", 1L)).thenReturn(Optional.of(playlist));
+
+                when(repository.findByIdAndUsuario_Id(1L, 1L))
+                                .thenReturn(Optional.of(playlist));
+
+                ResponseStatusException erro = assertThrows(
+                                ResponseStatusException.class,
+                                () -> service.atualizarPorNome(
+                                                "Rock", dto, EMAIL));
+
+                assertEquals(
+                                HttpStatus.BAD_REQUEST,
+                                erro.getStatusCode());
+
+                verify(repository, never()).save(any(Playlist.class));
+        }
+
 }
