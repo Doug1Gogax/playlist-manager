@@ -11,7 +11,7 @@ O Playlist Manager foi desenvolvido como parte de um desafio técnico para uma v
 
 A aplicação permite o gerenciamento de playlists e músicas, integrando uma API REST desenvolvida em Java com uma interface web, banco de dados e mecanismos de autenticação e segurança.
 
-Durante o desenvolvimento, utilizei ferramentas de Inteligência Artificial como apoio ao aprendizado, à implementação e à resolução de problemas, além do livro Clean Code, de Robert C. Martin, como referência para organização, legibilidade e manutenção do código.
+Durante o desenvolvimento, utilizei ferramentas de (IA)como apoio ao aprendizado, à implementação e à resolução de problemas, além do livro Clean Code, de Robert C. Martin, como referência para organização, legibilidade e manutenção do código.
 
 Na etapa de testes, apliquei conhecimentos adquiridos na mentoria de testes de software do Júlio de Lima.
 
