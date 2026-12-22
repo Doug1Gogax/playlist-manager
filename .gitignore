@@ -1,3 +1,6 @@
 
 # Banco de dados H2 local
 /backend/data/
+
+# Configuracoes locais do VS Code
+/.vscode/
